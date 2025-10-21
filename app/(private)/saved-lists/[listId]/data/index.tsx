@@ -15,7 +15,12 @@ import {
 } from '@tanstack/react-table'
 import * as XLSX from 'xlsx'
 import {
-  Download, Trash, X, Maximize2, Minimize2, ChevronsDownUp,
+  Download,
+  Trash,
+  X,
+  Maximize2,
+  Minimize2,
+  ChevronsDownUp,
   ChevronsUpDown,
 } from 'lucide-react'
 
@@ -96,7 +101,6 @@ export function ListDetailsDataTable({
     setItems(data)
   }, [data])
 
-
   const handlePositionChange = (nextItems: AnyListItem[]) => {
     const prevItems = items
     setItems(nextItems)
@@ -149,7 +153,6 @@ export function ListDetailsDataTable({
     columnResizeMode: 'onChange',
   })
 
-
   const handleDelete = () => {
     const selectedRows = table.getFilteredSelectedRowModel().rows
     if (selectedRows.length === 0) {
@@ -158,6 +161,15 @@ export function ListDetailsDataTable({
     }
     const selectedItemIds = selectedRows.map(row => row.original.saved_list_item_id)
     const selectedEntityIds = selectedRows.map(row => row.original.id)
+
+    // Store original state for potential restoration
+    const originalItems = [...items]
+    const originalRowSelection = { ...rowSelection }
+
+    // Optimistically remove selected items from the UI
+    const updatedItems = items.filter(item => !selectedItemIds.includes(item.saved_list_item_id))
+    setItems(updatedItems)
+    table.resetRowSelection()
 
     const payload = {
       saved_list_item_ids: selectedItemIds,
@@ -169,9 +181,12 @@ export function ListDetailsDataTable({
       {
         onSuccess: () => {
           toast.success(`${selectedItemIds.length} item(s) deleted successfully.`)
-          table.resetRowSelection()
         },
-        onError: () => toast.error('Failed to delete items. Please try again.'),
+        onError: () => {
+          setItems(originalItems)
+          setRowSelection(originalRowSelection)
+          toast.error('Failed to delete items. Please try again.')
+        },
       }
     )
   }
@@ -196,7 +211,6 @@ export function ListDetailsDataTable({
 
   const disabled = !table.getSelectedRowModel()?.rows.length
 
-
   return (
     <div className="space-y-4 ">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-2">
@@ -209,16 +223,18 @@ export function ListDetailsDataTable({
 
         {/* <div className="space-x-4 sm:block flex  flex-col justify-between"> */}
         <div className="flex items-center gap-x-2">
-          {!disabled && <Button
-            variant="outline"
-            size="xs"
-            onClick={handleDelete}
-            disabled={isPending}
-            className="ml-auto"
-          >
-            <Trash className="h-4 w-4" />
-            Delete
-          </Button>}
+          {!disabled && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={handleDelete}
+              disabled={isPending}
+              className="ml-auto"
+            >
+              <Trash className="h-4 w-4" />
+              Delete
+            </Button>
+          )}
         </div>
         <div className="flex items-center gap-x-4">
           <div className="flex items-center gap-x-2">
@@ -226,7 +242,7 @@ export function ListDetailsDataTable({
               type="single"
               variant="default"
               value={expand ? 'expand' : 'collapse'}
-              onValueChange={(value) => {
+              onValueChange={value => {
                 if (value === 'expand') handleExpand()
                 if (value === 'collapse') handleCollapse()
               }}
@@ -236,9 +252,8 @@ export function ListDetailsDataTable({
                 value="collapse"
                 className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
                 title="Collapse all rows"
-
               >
-                <TableRowsIcon rows={2} size={20} />
+                <TableRowsIcon rows={3} size={20} />
               </ToggleGroupItem>
 
               <ToggleGroupItem
@@ -246,7 +261,7 @@ export function ListDetailsDataTable({
                 className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
                 title="Expand all rows"
               >
-                <TableRowsIcon rows={3} size={20} />
+                <TableRowsIcon rows={2} size={20} />
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
@@ -254,7 +269,7 @@ export function ListDetailsDataTable({
             size="xs"
             variant="outline"
             onClick={handleDownload}
-          // disabled={Object.keys(rowSelection).length === 0}
+            // disabled={Object.keys(rowSelection).length === 0}
           >
             <Download className="h-4 w-4" /> Download
           </Button>
@@ -267,9 +282,7 @@ export function ListDetailsDataTable({
           onValueChange={handlePositionChange}
           getItemValue={item => item.saved_list_item_id}
         >
-          <Table
-            className="!w-full bg-background [&_td]:border-border table-fixed border-separate border-spacing-0 [&_tfoot_td]:border-t [&_tr]:border-none [&_tr:not(:last-child)_td]:border-b [&_thead]:border-b-0"
-          >
+          <Table className="!w-full bg-background [&_td]:border-border table-fixed border-separate border-spacing-0 [&_tfoot_td]:border-t [&_tr]:border-none [&_tr:not(:last-child)_td]:border-b [&_thead]:border-b-0">
             <TableHeader className="sticky top-0 z-10 bg-muted backdrop-blur-sm">
               {table.getHeaderGroups().map(headerGroup => (
                 <TableRow key={headerGroup.id} className="bg-muted border-b-0">
@@ -295,7 +308,7 @@ export function ListDetailsDataTable({
               ))}
             </TableHeader>
             <SortableContent asChild items={items.map(item => item.saved_list_item_id)}>
-              <TableBody >
+              <TableBody>
                 {isLoading ? (
                   [...Array(10)].map((_, i) => (
                     <TableRow key={i} className="border-b-0">
@@ -328,8 +341,8 @@ export function ListDetailsDataTable({
                                 className={cn(
                                   'w-full',
                                   expand
-                                    ? 'whitespace-normal'          // fully expand
-                                    : 'line-clamp-2 max-h-[40px]'  // collapsed view
+                                    ? 'whitespace-normal' // fully expand
+                                    : 'line-clamp-2 max-h-[40px]' // collapsed view
                                 )}
                               >
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}

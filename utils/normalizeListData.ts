@@ -18,6 +18,7 @@ export const normalizeListData = (
         ITEM_ID: item?.webset_item_id,
         LIST_ID: item?.list_id,
         SESSION_ID: item?.session_id,
+        WEBSET_ID: item?.webset_id,
         CREATED_AT: item?.created_at,
         EVALUATIONS: item?.evaluation_data || [],
       }))
@@ -32,10 +33,11 @@ export const normalizeListData = (
         INDUSTRY: item?.company_industry || '',
         REVENUE_ESTIMATE: item?.revenue_estimate || '',
         ITEM_ID: item?.webset_item_id,
-        EVALUATIONS: item?.evaluation_data || [],
         LIST_ID: item?.list_id,
+        WEBSET_ID: item?.webset_id,
         SESSION_ID: item?.session_id,
         CREATED_AT: item?.created_at,
+        EVALUATIONS: item?.evaluation_data || [],
       }))
     case 'people':
       return data.map((item: any) => ({
@@ -46,10 +48,11 @@ export const normalizeListData = (
         LOCATION: item?.location || '',
         PROFILE_URL: item?.profile_url || '',
         ITEM_ID: item?.webset_item_id,
-        EVALUATIONS: item?.evaluation_data || [],
         LIST_ID: item?.list_id,
-        SESSION_ID: item?.session_id,
+        WEBSET_ID: item?.webset_id,
         CREATED_AT: item?.created_at,
+        SESSION_ID: item?.session_id,
+        EVALUATIONS: item?.evaluation_data || [],
       }))
     case 'transaction':
       return data.map((item: any) => ({
@@ -62,6 +65,7 @@ export const normalizeListData = (
         DEAL_SOURCE_URL: item?.deal_source_url || '',
         EVALUATIONS: item?.evaluation_data || [],
         LIST_ID: item?.list_id,
+        WEBSET_ID: item?.webset_id,
         SESSION_ID: item?.session_id,
         CREATED_AT: item?.created_at,
       }))

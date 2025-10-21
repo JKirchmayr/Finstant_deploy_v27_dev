@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { Suspense, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Loader } from 'lucide-react'
 
 import { useAuth } from '@/hooks/useAuth'
 import { useUserListItems } from '@/queries/saved-lists'
@@ -58,6 +58,13 @@ export default function SavedListDetailsPage() {
 
   return (
     <MainLayout>
+      <Suspense
+      fallback={
+        <div className="p-4 w-full mx-auto flex justify-center items-center h-full">
+          <Loader className="animate-spin mx-auto" />
+        </div>
+      }
+    >
       <div className="overflow-hidden ">
         <div className="flex gap-2 items-center w-full p-2">
           {/* <Link href="/copilot" className="flex-shrink-0 ">
@@ -84,6 +91,7 @@ export default function SavedListDetailsPage() {
           handleCollapse={handleCollapse}
         />
       </div>
+      </Suspense>
     </MainLayout>
   )
 }

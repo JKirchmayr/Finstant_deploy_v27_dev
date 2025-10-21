@@ -65,22 +65,22 @@ export const useDeleteSessionListItems = () => {
 
   return useMutation({
     mutationFn: ({
-      listId,
       sessionId,
+      webset_id,
+      item_ids,
       userId,
-      data,
     }: {
-      listId: string
       sessionId: string
+      webset_id: string
+      item_ids: string[]
       userId: string
-      data: { webset_item_ids: string[] }
-    }) => deleteSessionListItems(listId, sessionId, userId, data),
+    }) => deleteSessionListItems(sessionId, webset_id, item_ids, userId),
 
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: ['sessionListDetails', variables.listId],
-      })
-    },
+    // onSuccess: (_data, variables) => {
+    //   queryClient.invalidateQueries({
+    //     queryKey: ['sessionItems', variables.webset_id],
+    //   })
+    // },
   })
 }
 

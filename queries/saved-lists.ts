@@ -17,10 +17,16 @@ import { toast } from 'sonner'
 import { string } from 'zod'
 
 // --- Get all user lists ---
-export const useUserLists = (userId: string, type?: string, limit?: number, enabled?: boolean) => {
+export const useUserLists = (
+  userId: string,
+  type?: string,
+  status?: string,
+  limit?: number,
+  enabled?: boolean
+) => {
   return useQuery({
-    queryKey: ['userLists', userId, type, limit],
-    queryFn: () => getUserLists(userId, type, limit),
+    queryKey: ['userLists', userId, type, status, limit],
+    queryFn: () => getUserLists(userId, type, status, limit),
     enabled: !!userId && (enabled ?? true),
     staleTime: 1000 * 60 * 60, // 60 minutes
   })
@@ -39,9 +45,18 @@ export const useUserListItems = (userId: string, listId: string, enabled?: boole
 export const useCreateUserList = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ userId, data, type }: { userId: string; data: UserListPayload, type?: 'session' | 'manual' }) =>
-      createUserList(userId, data, type),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['userLists'] }),
+    mutationFn: ({
+      userId,
+      data,
+      type,
+    }: {
+      userId: string
+      data: UserListPayload
+      type?: 'session' | 'manual'
+    }) => createUserList(userId, data, type),
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['userLists'] })
+    },
   })
 }
 
@@ -60,6 +75,7 @@ export const useAddItemsToList = () => {
     }) => addItemsToUserList(userId, listId, webset_item_ids),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userListItems', variables.listId] })
+      queryClient.invalidateQueries({ queryKey: ['userLists'] })
     },
   })
 }
@@ -71,8 +87,7 @@ export const useRemoveItemsFromList = (enabled: boolean) => {
     mutationFn: ({ userId, listId, data }: { userId: string; listId: string; data: any }) =>
       removeItemsFromUserList(userId, listId, data),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['userListItems', variables.listId] })
-      queryClient.invalidateQueries({ queryKey: ['userLists'] })
+      // queryClient.invalidateQueries({ queryKey: ['userListItems', variables.listId] })
     },
   })
 }
@@ -128,13 +143,11 @@ export const useUpdateUserListsBulk = () => {
       action: UpdateUserListAction
       saved_list_ids: string[]
     }) => updateUserListBulk(userId, action, saved_list_ids),
-    onSuccess: () => {
-      toast.success('Action completed successfully!')
+    onSuccess: async variables => {
       queryClient.invalidateQueries({ queryKey: ['userLists'] })
     },
-    onError: error => {
-      toast.error('Failed to update lists.Please try again.')
-      console.error(`Error performing bulk action:`, error)
+    onError: (error, variables) => {
+      toast.error('Failed to update lists. Please try again.')
     },
   })
 }
@@ -142,21 +155,27 @@ export const useUpdateUserListsBulk = () => {
 export const useRenameList = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({
-      userId,
-      list_id,
-      name,
-    }: {
-      userId: string
-      list_id: string
-      name: string
-    }) => renameList(userId, list_id, name),
-    onSuccess: () => {
+    mutationFn: ({ userId, list_id, name }: { userId: string; list_id: string; name: string }) =>
+      renameList(userId, list_id, name),
+    onSuccess: (data, variables) => {
+      // Optimistically update the list name in all relevant queries
+      queryClient.setQueriesData({ queryKey: ['userLists'] }, (oldData: any) => {
+        if (!oldData?.lists) return oldData
+
+        return {
+          ...oldData,
+          lists: oldData.lists.map((list: any) =>
+            list.saved_list_id === variables.list_id ? { ...list, list_name: variables.name } : list
+          ),
+        }
+      })
+
       toast.success('List name updated successfully!')
-      queryClient.invalidateQueries({ queryKey: ['userLists'] })
     },
-    onError: error => {
-      toast.error('Failed to update list name .Please try again.')
+    onError: (error, variables) => {
+      // Revert the optimistic update on error
+      queryClient.invalidateQueries({ queryKey: ['userLists'] })
+      toast.error('Failed to update list name. Please try again.')
     },
   })
 }

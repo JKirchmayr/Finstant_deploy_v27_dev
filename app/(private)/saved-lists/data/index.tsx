@@ -10,11 +10,10 @@ import {
   SortingState,
   getSortedRowModel,
 } from '@tanstack/react-table'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import * as XLSX from 'xlsx'
 
 import { useUserLists, useUpdateUserList, useUpdateUserListsBulk } from '@/queries/saved-lists'
-import { useAuth } from '@/hooks/useAuth'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -64,38 +63,97 @@ export const SavedListPage = () => {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<TabTypes>('all')
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({})
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [status, setStatus] = useState<'active' | 'archived'>('active')
   const [globalFilter, setGlobalFilter] = useState('')
-  const { user, } = useAuthStore()
-  const [counts, setCounts] = useState(null)
+  const { user } = useAuthStore()
   const userId = user?.user_id ?? ''
-  // const limit = activeTab === 'all' ? 20 : 10
-  const { data: apiResponse, isLoading } = useUserLists(userId, activeTab, 50)
+  const { data: apiResponse, isLoading } = useUserLists(userId, activeTab, status, 50)
   const { mutateAsync: updateUserLists, isPending: isUpdating } = useUpdateUserListsBulk()
   const isComponentLoading = isLoading
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [type, setType] = useState<'active' | 'archived'>('active')
-  const tabCounts = apiResponse?.count
-  const displayedLists: SavedList[] = (apiResponse as any)?.lists?.filter((list: SavedList) => list.list_status === type) || [];
+  const [activeCounts, setActiveCounts] = useState<{
+    company: number
+    investor: number
+    people: number
+    transaction: number
+    all: number
+  }>({
+    company: 0,
+    investor: 0,
+    people: 0,
+    transaction: 0,
+    all: 0,
+  })
+  const [archivedCounts, setArchivedCounts] = useState<{
+    company: number
+    investor: number
+    people: number
+    transaction: number
+    all: number
+  }>({
+    company: 0,
+    investor: 0,
+    people: 0,
+    transaction: 0,
+    all: 0,
+  })
+
+  const searchParams = useSearchParams()
+  const statusParam = searchParams.get('status') as 'active' | 'archived'
 
   useEffect(() => {
-    if (!!tabCounts && !counts) {
-      setCounts(tabCounts)
+    if (statusParam && statusParam !== status) {
+      setStatus(statusParam as 'active' | 'archived')
     }
-  }, [tabCounts, counts])
+  }, [statusParam, status])
 
-  const listTypeCounts = useMemo(() => {
-    if (!apiResponse?.lists) return {}
-    const filtered = apiResponse.lists.filter(
-      (list: SavedList) => list.list_status === type
-    )
-    const countsByType = filtered.reduce((acc: Record<string, number>, list: SavedList) => {
-      acc[list.list_type] = (acc[list.list_type] || 0) + (list.item_count || 0)
-      return acc
-    }, {})
+  const [displayedLists, setDisplayedLists] = useState<SavedList[]>([])
 
-    return countsByType
-  }, [apiResponse, type, activeTab])
+  useEffect(() => {
+    if (!apiResponse?.lists) {
+      setDisplayedLists([])
+      return
+    }
 
+    let filtered = apiResponse.lists.filter((list: SavedList) => list.list_status === status)
+
+    // Filter by tab type if not 'all'
+    if (activeTab !== 'all') {
+      filtered = filtered.filter((list: SavedList) => list.list_type === activeTab)
+    }
+
+    setDisplayedLists(filtered)
+  }, [apiResponse?.lists, status, activeTab])
+
+  useEffect(() => {
+    if (!apiResponse?.count_active_lists) return
+    setActiveCounts({
+      company: apiResponse?.count_active_lists.company || 0,
+      investor: apiResponse?.count_active_lists.investor || 0,
+      people: apiResponse?.count_active_lists.people || 0,
+      transaction: apiResponse?.count_active_lists.transaction || 0,
+      all:
+        apiResponse?.count_active_lists.company +
+          apiResponse?.count_active_lists.investor +
+          apiResponse?.count_active_lists.people +
+          apiResponse?.count_active_lists.transaction || 0,
+    })
+  }, [apiResponse, status])
+
+  useEffect(() => {
+    if (!apiResponse?.count_archived_lists) return
+    setArchivedCounts({
+      company: apiResponse?.count_archived_lists.company || 0,
+      investor: apiResponse?.count_archived_lists.investor || 0,
+      people: apiResponse?.count_archived_lists.people || 0,
+      transaction: apiResponse?.count_archived_lists.transaction || 0,
+      all:
+        apiResponse?.count_archived_lists.company +
+          apiResponse?.count_archived_lists.investor +
+          apiResponse?.count_archived_lists.people +
+          apiResponse?.count_archived_lists.transaction || 0,
+    })
+  }, [apiResponse, status])
 
   const table = useReactTable({
     data: displayedLists,
@@ -103,6 +161,7 @@ export const SavedListPage = () => {
     state: { rowSelection, globalFilter, sorting },
     initialState: {
       pagination: { pageSize: 50 },
+      sorting: [{ id: 'last_updated', desc: true }],
     },
     onRowSelectionChange: setRowSelection,
     onGlobalFilterChange: setGlobalFilter,
@@ -112,6 +171,7 @@ export const SavedListPage = () => {
     autoResetPageIndex: false,
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
+    columnResizeMode: 'onChange',
   })
 
   useEffect(() => {
@@ -119,43 +179,72 @@ export const SavedListPage = () => {
   }, [activeTab])
 
   const handleBulkAction = async (action: UpdateUserListAction) => {
-    const selectedIds = table
-      .getFilteredSelectedRowModel()
-      .rows.map(row => row.original.saved_list_id)
+    const selectedRows = table.getFilteredSelectedRowModel().rows
+    const selectedIds = selectedRows.map(row => row.original.saved_list_id)
 
     if (selectedIds.length === 0) {
       toast.warning(`Please select items for ${action}.`, { position: 'top-center' })
       return
     }
 
+    // Store original state for rollback
+    const prevLists = [...displayedLists]
+
+    // Optimistic UI updates
+    if (action === 'delete') {
+      // Optimistically remove rows from UI
+      const newDisplayedLists = displayedLists.filter(
+        item => !selectedIds.includes(item.saved_list_id)
+      )
+      setDisplayedLists(newDisplayedLists)
+    } else if (action === 'archive') {
+      // Optimistically mark as archived
+      const newDisplayedLists = displayedLists.map(item =>
+        selectedIds.includes(item.saved_list_id)
+          ? { ...item, list_status: 'archived' as const }
+          : item
+      )
+      setDisplayedLists(newDisplayedLists)
+    } else if (action === 'reactivate') {
+      // Optimistically mark as active
+      const newDisplayedLists = displayedLists.map(item =>
+        selectedIds.includes(item.saved_list_id)
+          ? { ...item, list_status: 'active' as const }
+          : item
+      )
+      setDisplayedLists(newDisplayedLists)
+    }
+
+    // Show loading toast
+    const actionText =
+      action === 'delete' ? 'Deleting' : action === 'archive' ? 'Archiving' : 'Reactivating'
+    toast.loading(`${actionText} ${selectedIds.length} list(s)...`, {
+      id: `bulk-${action}`,
+      position: 'top-center',
+    })
+
     try {
       await updateUserLists({
         userId,
         action,
         saved_list_ids: selectedIds,
-      }, {
-        onSuccess: (data) => {
-          console.log({ data })
-        }
+      })
+
+      // Success feedback
+      toast.success(`Successfully ${action}d ${selectedIds.length} list(s)`, {
+        id: `bulk-${action}`,
+        position: 'top-center',
       })
       table.resetRowSelection()
     } catch (error) {
-      toast.error(`Failed to ${action} lists. Please try again.`)
+      // Rollback to previous UI state on error
+      setDisplayedLists(prevLists)
+      toast.error(`Failed to ${action} the selected list(s). Please try again.`, {
+        id: `bulk-${action}`,
+        position: 'top-center',
+      })
       console.error(`Error performing bulk action '${action}':`, error)
     }
-  }
-
-  const handleDownload = () => {
-    const data = table.getSelectedRowModel().rows.map(row => row.original) as any[]
-    if (data?.length === 0) {
-      toast('Please select rows to download.')
-      return
-    }
-    const worksheet = XLSX.utils.json_to_sheet(data)
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1')
-
-    XLSX.writeFile(workbook, activeTab + '.xlsx')
   }
 
   const isDisabled = !table.getSelectedRowModel().rows.length || isUpdating
@@ -165,26 +254,25 @@ export const SavedListPage = () => {
       <h1 className="text-xl font-semibold pb-2 ">Saved Lists</h1>
 
       <div className="pt-4 border-y-2">
-        <div className='flex justify-between items-center'>
+        <div className="flex justify-between items-center">
           <div className="flex gap-2">
             <Input
               placeholder="Search by name..."
-              value={(table?.getColumn("list_name")?.getFilterValue() as string) ?? ""}
+              value={(table?.getColumn('list_name')?.getFilterValue() as string) ?? ''}
               onChange={e => {
                 const value = e.target.value
                 table.getColumn('list_name')?.setFilterValue(value || undefined)
               }}
-              className='w-xs text-md font-semibold border-border focus-visible:ring-0 '
-
+              className="w-xs text-md font-semibold border-border focus-visible:ring-0 "
             />
             <div>
               <ToggleGroup
                 type="single"
                 variant="segmented"
-                value={type}
-                onValueChange={(value: "archived" | "active") => {
+                value={status}
+                onValueChange={(value: 'archived' | 'active') => {
                   if (value) {
-                    setType(value)
+                    setStatus(value)
                     router.replace(`/saved-lists?status=${value}`)
                   }
                 }}
@@ -195,12 +283,30 @@ export const SavedListPage = () => {
                 <ToggleGroupItem className="flex-1 border cursor-pointer" value="archived">
                   Archive
                 </ToggleGroupItem>
-
               </ToggleGroup>
-
             </div>
           </div>
-          <CreateNewList  >
+          <CreateNewList
+            onConfirm={() => {
+              console.log({ [activeTab]: activeCounts[activeTab as keyof typeof activeCounts] })
+              if (status === 'active') {
+                setActiveCounts({
+                  ...activeCounts,
+                  [activeTab as keyof typeof activeCounts]:
+                    activeCounts[activeTab as keyof typeof activeCounts] + 1,
+                  all: activeCounts.all + 1,
+                })
+              }
+              if (status === 'archived') {
+                setArchivedCounts({
+                  ...archivedCounts,
+                  [activeTab as keyof typeof archivedCounts]:
+                    archivedCounts[activeTab as keyof typeof archivedCounts] + 1,
+                  all: archivedCounts.all + 1,
+                })
+              }
+            }}
+          >
             <Button>Create New List</Button>
           </CreateNewList>
         </div>
@@ -220,9 +326,17 @@ export const SavedListPage = () => {
                   value={tab.value}
                   className="relative gap-2 cursor-pointer after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 hover:bg-accent hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent"
                 >
-                  {tab.label} <Badge variant='secondary' className='font-medium'>
-                    {counts?.[tab.value as keyof typeof tabCounts] || 0}
-                  </Badge>
+                  {tab.label}{' '}
+                  {status === 'active' && (
+                    <Badge variant="secondary" className="font-medium">
+                      {activeCounts?.[tab.value as keyof typeof activeCounts] || 0}
+                    </Badge>
+                  )}
+                  {status === 'archived' && (
+                    <Badge variant="secondary" className="font-medium">
+                      {archivedCounts?.[tab.value as keyof typeof archivedCounts] || 0}
+                    </Badge>
+                  )}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -230,65 +344,41 @@ export const SavedListPage = () => {
         </div>
       </div>
 
-      <div className="flex justify-between items-center py-2 pt-4">
-        {/* Action Buttons */}
-        <div className="flex gap-2">
-          {!isDisabled && <Button
-            variant="outline"
-            size="xs"
-            onClick={() => handleBulkAction('delete')}
-
-          >
-            <Trash className="h-4 w-4" />
-            Delete
-          </Button>}
-          {!isDisabled && type !== 'archived' && (
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => handleBulkAction('archive')}
-
-            >
-              <Archive className="h-4 w-4" />
-              Archive
+      {!isDisabled && (
+        <div className="flex justify-between items-center py-2 pt-4 animate-fade-in-slide-down">
+          {/* Action Buttons */}
+          <div className="flex gap-2">
+            <Button variant="outline" size="xs" onClick={() => handleBulkAction('delete')}>
+              <Trash className="h-4 w-4" />
+              Delete
             </Button>
-          )}
-          {!isDisabled && type === 'archived' && (
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => handleBulkAction('reactivate')}
-            >
-              <RefreshCcw className="h-4 w-4" />
-              Reactivate
-            </Button>
-          )}
+            {status !== 'archived' && (
+              <Button variant="outline" size="xs" onClick={() => handleBulkAction('archive')}>
+                <Archive className="h-4 w-4" />
+                Archive
+              </Button>
+            )}
+            {status === 'archived' && (
+              <Button variant="outline" size="xs" onClick={() => handleBulkAction('reactivate')}>
+                <RefreshCcw className="h-4 w-4" />
+                Reactivate
+              </Button>
+            )}
+          </div>
         </div>
-        <Button
-          variant="outline"
-          size="xs"
-          onClick={handleDownload}
-        // disabled={!table.getSelectedRowModel().rows.length}
-        >
-          <Download className="h-4 w-4" />
-          Download
-        </Button>
-      </div>
+      )}
 
-      <div className="rounded-md border mt-2 ">
-        <Table className="text-sm">
+      <div className="rounded-md border mt-2 animate-fade-in-slide-down">
+        <Table className="text-sm !w-full">
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
+            {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
+                {headerGroup.headers.map(header => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} style={{ width: header.getSize() }}>
                       {header.isPlaceholder
                         ? null
-                        : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                        : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   )
                 })}
@@ -310,66 +400,66 @@ export const SavedListPage = () => {
                   ))}
                 </TableRow>
               ))
-            ) :
-              table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    data-state={row.getIsSelected() && "selected"}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className='py-1.5'>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center"
-                  >
-                    No results.
-                  </TableCell>
+            ) : table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map(row => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && 'selected'}
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => {
+                    router.push(
+                      `/saved-lists/${row.original.saved_list_id}?title=${row.original.list_name}&type=${row.original.list_type}`
+                    )
+                  }}
+                >
+                  {row.getVisibleCells().map(cell => (
+                    <TableCell
+                      key={cell.id}
+                      className="py-1.5"
+                      style={{ width: cell.column.getSize() }}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
                 </TableRow>
-              )}
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-24 text-center">
+                  No results.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
-
         </Table>
       </div>
 
-      {
-        displayedLists?.length > 50 && (
-          <div className="flex items-center justify-between space-x-2 py-4">
-            <div className="flex-1 text-sm text-muted-foreground">
-              {table.getFilteredSelectedRowModel().rows.length} of{' '}
-              {table.getFilteredRowModel().rows.length} row(s) selected.
-            </div>
-            <div className="space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-              >
-                Next
-              </Button>
-            </div>
+      {apiResponse?.pagination?.has_more && (
+        <div className="flex items-center justify-between space-x-2 py-4">
+          <div className="flex-1 text-sm text-muted-foreground">
+            {table.getFilteredSelectedRowModel().rows.length} of{' '}
+            {table.getFilteredRowModel().rows.length} row(s) selected.
           </div>
-        )
-      }
-    </div >
+          <div className="space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

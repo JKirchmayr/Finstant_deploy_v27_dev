@@ -58,6 +58,7 @@ import { useDeleteSessionListItems } from '@/queries/sessions'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { TableRowsIcon } from '@/components/icons/table-icon'
+import { useAuthStore } from '@/store/authStore'
 
 interface IChatDataTableProps<T extends any> {
   data: T[]
@@ -103,7 +104,7 @@ const ChatDataTable = <T extends any>({
   handleExpand,
   handleCollapse,
 }: // toggleExpand,
-  IChatDataTableProps<T>) => {
+IChatDataTableProps<T>) => {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -111,6 +112,7 @@ const ChatDataTable = <T extends any>({
   const isMobile = useIsMobile()
   const tableRef = useRef<HTMLDivElement>(null)
   const [isScrolledX, setIsScrolledX] = useState(false)
+  const { user } = useAuthStore()
 
   const table = useReactTable({
     data,
@@ -227,8 +229,9 @@ const ChatDataTable = <T extends any>({
   const selectedRows = table.getSelectedRowModel().rows.map(row => row.original)
   const handleExport = (format: 'csv' | 'excel') => {
     const exportData = selectedRows.length ? selectedRows : data
-    const filename = `${selectedRows.length ? 'selected' : 'all'}-data.${format === 'csv' ? 'csv' : 'xlsx'
-      }`
+    const filename = `${selectedRows.length ? 'selected' : 'all'}-data.${
+      format === 'csv' ? 'csv' : 'xlsx'
+    }`
 
     format === 'csv' ? exportToCSV(exportData, filename) : exportToExcel(exportData, filename)
   }
@@ -242,8 +245,24 @@ const ChatDataTable = <T extends any>({
     }
     console.log({ selectedRows })
     const selectedRowsIds = selectedRows.map(row => (row as any).ITEM_ID)
+    console.log({ selectedRowsIds })
     deleteRows(selectedRowsIds)
-    toast.success('Data Deleted Successfully')
+    deleteRowItems(
+      {
+        sessionId: (selectedRows[0] as any)?.SESSION_ID || (selectedRows[0] as any)?.session_id,
+        webset_id: (selectedRows[0] as any)?.WEBSET_ID || (selectedRows[0] as any)?.webset_id,
+        item_ids: selectedRows.map(row => (row as any).ITEM_ID || (row as any).item_id),
+        userId: user?.user_id || '',
+      },
+      {
+        onSuccess: () => {
+          toast.success('Data Deleted Successfully')
+        },
+        onError: () => {
+          toast.error('Failed to delete data')
+        },
+      }
+    )
   }
 
   const rowDisabled = selectedRows?.length <= 0 || isStreaming
@@ -319,31 +338,35 @@ const ChatDataTable = <T extends any>({
               )}
             >
               <div className="flex gap-2 shrink-0 min-h-[28px] items-center">
-                {!rowDisabled && <Button
-                  variant="secondary"
-                  size="xs"
-                  className="h-7 hover:bg-gray-300 gap-0.5 "
-                  onClick={handleDeleteSelected}
-                >
-                  Delete <Trash className="size-4 ml-1" />
-                </Button>}
-                {!rowDisabled && <AddToListDialog
-                  initialSelected={selectedRows.map(item => ({
-                    NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
-                    ITEM_ID: (item as any)?.ITEM_ID,
-                    LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
-                  }))}
-                  onConfirm={() => setRowSelection([])}
-                >
+                {!rowDisabled && (
                   <Button
                     variant="secondary"
                     size="xs"
-                    disabled={rowDisabled}
-                    className="h-7 hover:bg-gray-300"
+                    className="h-7 hover:bg-gray-300 gap-0.5 "
+                    onClick={handleDeleteSelected}
                   >
-                    Add to list <ListChecks />
+                    Delete <Trash className="size-4 ml-1" />
                   </Button>
-                </AddToListDialog>}
+                )}
+                {!rowDisabled && (
+                  <AddToListDialog
+                    initialSelected={selectedRows.map(item => ({
+                      NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
+                      ITEM_ID: (item as any)?.ITEM_ID,
+                      LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
+                    }))}
+                    onConfirm={() => setRowSelection([])}
+                  >
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      disabled={rowDisabled}
+                      className="h-7 hover:bg-gray-300"
+                    >
+                      Add to list <ListChecks />
+                    </Button>
+                  </AddToListDialog>
+                )}
               </div>
               <div className="flex gap-2 items-center pr-0">
                 <div className="hidden sm:flex gap-2">
@@ -351,7 +374,7 @@ const ChatDataTable = <T extends any>({
                     type="single"
                     variant="default"
                     value={expand ? 'expand' : 'collapse'}
-                    onValueChange={(value) => {
+                    onValueChange={value => {
                       if (value === 'expand') handleExpand()
                       if (value === 'collapse') handleCollapse()
                     }}
@@ -361,9 +384,8 @@ const ChatDataTable = <T extends any>({
                       value="collapse"
                       className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
                       title="Collapse all rows"
-
                     >
-                      <TableRowsIcon rows={2} size={20} />
+                      <TableRowsIcon rows={3} size={20} />
                     </ToggleGroupItem>
 
                     <ToggleGroupItem
@@ -371,29 +393,31 @@ const ChatDataTable = <T extends any>({
                       className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
                       title="Expand all rows"
                     >
-                      <TableRowsIcon rows={3} size={20} />
+                      <TableRowsIcon rows={2} size={20} />
                     </ToggleGroupItem>
                   </ToggleGroup>
                 </div>
-                {!rowDisabled && <CreateNewListDialog
-                  initialSelected={selectedRows.map(item => ({
-                    NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
-                    ITEM_ID: (item as any)?.ITEM_ID,
-                    LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
-                  }))}
-                  onConfirm={() => setRowSelection([])}
-                >
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    disabled={rowDisabled}
-                    className="h-7 hover:bg-gray-300 gap-1"
-
-                  // onClick={handleDeleteSelected}
+                {!rowDisabled && (
+                  <CreateNewListDialog
+                    initialSelected={selectedRows.map(item => ({
+                      NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
+                      ITEM_ID: (item as any)?.ITEM_ID,
+                      LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
+                    }))}
+                    onConfirm={() => setRowSelection([])}
                   >
-                    Create List <Plus />
-                  </Button>
-                </CreateNewListDialog>}
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      disabled={rowDisabled}
+                      className="h-7 hover:bg-gray-300 gap-1"
+
+                      // onClick={handleDeleteSelected}
+                    >
+                      Create List <Plus />
+                    </Button>
+                  </CreateNewListDialog>
+                )}
                 <Button
                   variant="secondary"
                   size="xs"
@@ -414,7 +438,7 @@ const ChatDataTable = <T extends any>({
       >
         <Table
           className="!w-full bg-background [&_td]:border-border table-fixed border-separate border-spacing-0 [&_tfoot_td]:border-t [&_tr]:border-none [&_tr:not(:last-child)_td]:border-b [&_thead]:border-b-0"
-        // style={{ width: table.getTotalSize() }}
+          // style={{ width: table.getTotalSize() }}
         >
           <TableHeader className="bg-white text-[13px] h-8 sticky top-0 z-10">
             {table.getHeaderGroups().map(headerGroup => (
@@ -501,8 +525,8 @@ const ChatDataTable = <T extends any>({
                                   isLastLeftPinned
                                     ? 'left'
                                     : isFirstRightPinned
-                                      ? 'right'
-                                      : undefined
+                                    ? 'right'
+                                    : undefined
                                 }
                               >
                                 <div className="">

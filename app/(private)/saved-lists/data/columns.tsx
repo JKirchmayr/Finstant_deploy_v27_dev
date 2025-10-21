@@ -1,7 +1,14 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { SavedList } from '@/types/saved-list'
 import { BanknotesIcon, BuildingOffice2Icon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { ColumnDef } from '@tanstack/react-table'
@@ -13,10 +20,12 @@ import ActionsBlock from './actions'
 export const columns: ColumnDef<SavedList>[] = [
   {
     id: 'select',
+    size: 50,
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllRowsSelected() || (table.getIsSomeRowsSelected() && 'indeterminate')}
         onCheckedChange={value => table.toggleAllRowsSelected(!!value)}
+        onClick={e => e.stopPropagation()}
         aria-label="Select all"
         className="cursor-pointer"
       />
@@ -33,32 +42,21 @@ export const columns: ColumnDef<SavedList>[] = [
   },
   {
     accessorKey: 'list_name',
+    size: 400,
     header: ({ column }) => {
-      return (
-        <div className="text-left">
-          List Name
-        </div>
-      )
+      return <div className="text-left">List Name</div>
     },
     cell: ({ row }) => {
       const name = row.getValue('list_name') || ''
-      return (
-        <Link href={`/saved-lists/${row.original.saved_list_id}?title=${row.original.list_name}&type=${row.original.list_type}`}>
-          <span className="font-medium text-[14px]"
-          >{String(name)}</span>
-        </Link>
-      )
+      return <span className="font-medium text-[14px]">{String(name)}</span>
     },
     minSize: 500,
   },
   {
     accessorKey: 'list_type',
+    size: 150,
     header: ({ column }) => {
-      return (
-        <div className="text-left">
-          Type
-        </div>
-      )
+      return <div className="text-left">Type</div>
     },
     cell: ({ row }) => {
       const nType = normalizeListType(row.original.list_type) || ''
@@ -74,12 +72,9 @@ export const columns: ColumnDef<SavedList>[] = [
   },
   {
     accessorKey: 'item_count',
+    size: 100,
     header: ({ column }) => {
-      return (
-        <div className="text-left">
-          List Items
-        </div>
-      )
+      return <div className="text-left">List Items</div>
     },
     cell: ({ row }) => (
       <p className="font-medium ml-6 text-[13px]">{row.original.item_count || 0}</p>
@@ -87,12 +82,9 @@ export const columns: ColumnDef<SavedList>[] = [
   },
   {
     accessorKey: 'created_at',
+    size: 150,
     header: ({ column }) => {
-      return (
-        <div className="text-center ">
-          Created On
-        </div >
-      )
+      return <div className="text-center ">Created On</div>
     },
     cell: ({ row }) => (
       <div className="text-center">
@@ -104,8 +96,22 @@ export const columns: ColumnDef<SavedList>[] = [
   },
   {
     accessorKey: 'last_updated',
-    header: () => <div className="text-center ">
-      Last Updated </div>,
+    size: 150,
+    header: ({ column }) => {
+      return (
+        <div className="text-left flex items-center justify-center gap-2">
+          {column.getCanSort() && (
+            <button
+              onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+              className="hover:bg-gray-100 rounded cursor-pointer"
+            >
+              <span className="mr-1">Last Updated</span>
+              {column.getIsSorted() === 'asc' ? '↑' : column.getIsSorted() === 'desc' ? '↓' : '↕'}
+            </button>
+          )}
+        </div>
+      )
+    },
     cell: ({ row }) => (
       <div className="text-center">
         <p className="font-medium text-[13px]">
@@ -116,11 +122,14 @@ export const columns: ColumnDef<SavedList>[] = [
     enableSorting: true,
   },
   {
-    id: "actions",
+    id: 'actions',
+    size: 80,
     enableHiding: false,
     cell: ({ row }) => {
       return (
-        <ActionsBlock list_id={row.original.saved_list_id} name={row.original.list_name} />
+        <div onClick={e => e.stopPropagation()}>
+          <ActionsBlock list_id={row.original.saved_list_id} name={row.original.list_name} />
+        </div>
       )
     },
   },

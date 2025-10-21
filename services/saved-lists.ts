@@ -61,11 +61,19 @@ export const removeItemsFromUserList = async (userId: string, listId: string, da
 
 // Retrieve all lists for a user
 
-export const getUserLists = async (userId: string, type?: string, limit?: number) => {
+export const getUserLists = async (
+  userId: string,
+  type?: string,
+  status?: string,
+  limit?: number
+) => {
   try {
-    const params: { type?: string; limit?: number } = {}
+    const params: { type?: string; status?: string; limit?: number } = {}
     if (type && type !== 'all') {
       params.type = type
+    }
+    if (status) {
+      params.type = status
     }
     if (limit) {
       params.limit = limit
@@ -152,15 +160,15 @@ export const updateItemPosition = async (
     throw new Error('Failed to update item position')
   }
 }
-export const renameList = async (
-  userId: string,
-  listId: string,
-  name: string
-) => {
+export const renameList = async (userId: string, listId: string, name: string) => {
   try {
-    const res = await api.patch(`/user-lists/${listId}/name`, { list_name: name }, {
-      headers: { 'user-id': userId },
-    })
+    const res = await api.patch(
+      `/user-lists/${listId}/name`,
+      { list_name: name },
+      {
+        headers: { 'user-id': userId },
+      }
+    )
     return res.data
   } catch (error) {
     console.error('Failed to update item position:', getApiErrorMessage(error))

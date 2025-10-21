@@ -53,15 +53,19 @@ export const getSessionProfileDetails = async (
 
 // --- 4. Delete Session List Items ---
 export const deleteSessionListItems = async (
-  listId: string,
   sessionId: string,
-  userId: string,
-  data: { webset_item_ids: string[] }
+  webset_id: string,
+  item_ids: string[],
+  userId: string
 ) => {
   try {
-    const res = await api.delete(`/session-lists/${listId}/items`, {
-      headers: { 'session-id': sessionId, 'user-id': userId },
-      data,
+    const res = await api.delete(`/session-lists/items`, {
+      headers: { 'user-id': userId },
+      data: {
+        session_id: sessionId,
+        webset_id,
+        webset_item_ids: item_ids,
+      },
     })
     return res.data
   } catch (error) {
