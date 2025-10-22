@@ -59,38 +59,38 @@ export default function SavedListDetailsPage() {
   return (
     <MainLayout>
       <Suspense
-      fallback={
-        <div className="p-4 w-full mx-auto flex justify-center items-center h-full">
-          <Loader className="animate-spin mx-auto" />
-        </div>
-      }
-    >
-      <div className="overflow-hidden ">
-        <div className="flex gap-2 items-center w-full p-2">
-          {/* <Link href="/copilot" className="flex-shrink-0 ">
+        fallback={
+          <div className="p-4 w-full mx-auto flex justify-center items-center h-full">
+            <Loader className="animate-spin mx-auto" />
+          </div>
+        }
+      >
+        <div className="overflow-hidden ">
+          <div className="flex gap-2 items-center w-full p-2">
+            {/* <Link href="/copilot" className="flex-shrink-0 ">
             <Button variant="secondary" size="sm">
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link> */}
-          <div className="max-w-[180px] sm:max-w-full">
-            <h1 className="text-xs sm:text-base font-semibold flex items-center gap-x-2 truncate">
-              {title}
-            </h1>
+            <div className="max-w-[180px] sm:max-w-full">
+              <h1 className="text-xs sm:text-base font-semibold flex items-center gap-x-2 truncate">
+                {title}
+              </h1>
+            </div>
           </div>
+          <ListDetailsDataTable
+            columns={columns}
+            data={items}
+            listType={listType}
+            userId={userId}
+            listId={listId}
+            isLoading={isLoading}
+            title={title}
+            expand={expand}
+            handleExpand={handleExpand}
+            handleCollapse={handleCollapse}
+          />
         </div>
-        <ListDetailsDataTable
-          columns={columns}
-          data={items}
-          listType={listType}
-          userId={userId}
-          listId={listId}
-          isLoading={isLoading}
-          title={title}
-          expand={expand}
-          handleExpand={handleExpand}
-          handleCollapse={handleCollapse}
-        />
-      </div>
       </Suspense>
     </MainLayout>
   )

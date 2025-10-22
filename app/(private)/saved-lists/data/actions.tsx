@@ -182,6 +182,7 @@ export function RenameList({
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="Enter new name"
+              maxLength={50}
             />
           </div>
           <DialogFooter>
@@ -234,7 +235,7 @@ export function DeleteList({
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
           <DialogTitle>Delete List</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="break-all">
             Are you sure you want to delete <b>{name}</b>? This action cannot be undone.
           </DialogDescription>
         </DialogHeader>

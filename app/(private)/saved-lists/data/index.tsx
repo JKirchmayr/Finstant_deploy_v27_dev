@@ -48,6 +48,7 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { CreateNewList } from './create-list'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAuthStore } from '@/store/authStore'
+import { cn } from '@/lib/utils'
 
 type TabTypes = 'all' | 'company' | 'investor' | 'people' | 'archive' | 'transaction'
 
@@ -55,7 +56,7 @@ const tabsList = [
   { value: 'all', label: 'All', icon: List },
   { value: 'company', label: 'Companies', icon: Building2Icon },
   { value: 'investor', label: 'Investors', icon: Banknote },
-  { value: 'transaction', label: 'Transaction', icon: HandCoins },
+  { value: 'transaction', label: 'Transactions', icon: HandCoins },
   { value: 'people', label: 'People', icon: Users },
 ]
 
@@ -344,31 +345,46 @@ export const SavedListPage = () => {
         </div>
       </div>
 
-      {!isDisabled && (
-        <div className="flex justify-between items-center py-2 pt-4 animate-fade-in-slide-down">
-          {/* Action Buttons */}
-          <div className="flex gap-2">
-            <Button variant="outline" size="xs" onClick={() => handleBulkAction('delete')}>
-              <Trash className="h-4 w-4" />
-              Delete
+      <div
+        className={cn('flex justify-between items-center py-2 pt-4 ', { 'opacity-0': isDisabled })}
+      >
+        {/* Action Buttons */}
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="xs"
+            disabled={isDisabled}
+            onClick={() => handleBulkAction('delete')}
+          >
+            <Trash className="h-4 w-4" />
+            Delete
+          </Button>
+          {status !== 'archived' && (
+            <Button
+              variant="outline"
+              size="xs"
+              disabled={isDisabled}
+              onClick={() => handleBulkAction('archive')}
+            >
+              <Archive className="h-4 w-4" />
+              Archive
             </Button>
-            {status !== 'archived' && (
-              <Button variant="outline" size="xs" onClick={() => handleBulkAction('archive')}>
-                <Archive className="h-4 w-4" />
-                Archive
-              </Button>
-            )}
-            {status === 'archived' && (
-              <Button variant="outline" size="xs" onClick={() => handleBulkAction('reactivate')}>
-                <RefreshCcw className="h-4 w-4" />
-                Reactivate
-              </Button>
-            )}
-          </div>
+          )}
+          {status === 'archived' && (
+            <Button
+              variant="outline"
+              size="xs"
+              disabled={isDisabled}
+              onClick={() => handleBulkAction('reactivate')}
+            >
+              <RefreshCcw className="h-4 w-4" />
+              Reactivate
+            </Button>
+          )}
         </div>
-      )}
+      </div>
 
-      <div className="rounded-md border mt-2 animate-fade-in-slide-down">
+      <div className="rounded-md border mt-2 ">
         <Table className="text-sm !w-full">
           <TableHeader>
             {table.getHeaderGroups().map(headerGroup => (
@@ -415,7 +431,7 @@ export const SavedListPage = () => {
                   {row.getVisibleCells().map(cell => (
                     <TableCell
                       key={cell.id}
-                      className="py-1.5"
+                      className="py-1.5 truncate break-all max-w-[200px]"
                       style={{ width: cell.column.getSize() }}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

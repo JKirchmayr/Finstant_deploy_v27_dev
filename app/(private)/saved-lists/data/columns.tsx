@@ -48,9 +48,14 @@ export const columns: ColumnDef<SavedList>[] = [
     },
     cell: ({ row }) => {
       const name = row.getValue('list_name') || ''
-      return <span className="font-medium text-[14px]">{String(name)}</span>
+      return (
+        <span className="font-medium text-[14px] truncate break-all max-w-[200px]">
+          {String(name)}
+        </span>
+      )
     },
     minSize: 500,
+    maxSize: 500,
   },
   {
     accessorKey: 'list_type',

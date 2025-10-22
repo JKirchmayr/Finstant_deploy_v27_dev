@@ -244,6 +244,7 @@ export function CreateNewListDialog({
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="Enter list name"
+                maxLength={50}
               />
             </div>
             {/* <div className="grid gap-3">

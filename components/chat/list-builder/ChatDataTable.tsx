@@ -432,8 +432,9 @@ IChatDataTableProps<T>) => {
           </div>
         </div>
       )}
+
       <div
-        className="flex flex-col w-full bg-white overflow-auto overflow-x-auto thin-scroll border-t border-gray-300"
+        className="flex flex-col w-full bg-white border overflow-auto overflow-x-auto thin-scroll"
         ref={tableRef}
       >
         <Table
