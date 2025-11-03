@@ -33,31 +33,22 @@ const Chat = ({
     setInput,
     updateMessage,
     updateListData,
-    setMarkdown,
-    setIsCanvasOpen,
     isStreaming,
     setIsStreaming,
     setIsReading,
-    openListPanel,
-    setActiveProfile,
     setListProfileData,
     streamListData,
     setIsSearching,
-    setMarkdownSources,
     setMessages,
-    closeListPanel,
     clearActiveProfile,
     clearActiveList,
-    clearMarkdown,
-    setIsListPanelOpen,
+    openListPanel,
   } = useChatStore()
 
   const [sessionId, setSessionId] = useState<string | null>(id || null)
   const [streamingMessage, setStreamingMessage] = useState<string>('')
   const [activeTab, setActiveTab] = useState<TabKey>('research')
-  const [streamingCanvasContent, setStreamingCanvasContent] = useState<string>('')
   const [streamId, setStreamId] = useState<string>('')
-  const [sources, setSources] = useState<Source[]>([])
   const [websetId, setWebsetId] = useState<string>('')
 
   const endRef = useRef<HTMLDivElement>(null)
@@ -71,8 +62,6 @@ const Chat = ({
   useEffect(() => {
     if (!isNewSession && initialMessages.length > 0) {
       setMessages(initialMessages)
-      closeListPanel()
-      setIsCanvasOpen(false)
       scrollToBottom()
     }
   }, [isNewSession && initialMessages])
@@ -85,10 +74,7 @@ const Chat = ({
       setSessionId(null)
       setMessages([])
       clearActiveProfile()
-      clearMarkdown()
       clearActiveList()
-      setIsCanvasOpen(false)
-      setIsListPanelOpen(false)
       setIsStreaming(false)
     }
   }, [isCopilot, isNewSession])
@@ -218,7 +204,6 @@ const Chat = ({
             setIsReading(false)
             if (!id && sessionId && isCopilot) {
               window.history.replaceState({}, '', `/sessions/${sessionId}`)
-              // router.push(`/sessions/${sessionId}`, { scroll: false })
             }
             if (processingBuffer.trim()) {
               append({ role: 'assistant', content: processingBuffer })
@@ -248,113 +233,6 @@ const Chat = ({
             }
           }
 
-          // ... your other event handlers for company_profile etc.
-          if (eventType === 'company_profile_card') {
-            if (processingBuffer.trim()) {
-              append({ role: 'assistant', content: processingBuffer })
-              processingBuffer = ''
-              setStreamingMessage('')
-            }
-            setIsSearching('idle')
-            setSources([])
-            setMarkdownSources([])
-            setStreamingCanvasContent('')
-            setMarkdown('')
-            // console.log(data?.company)
-            const newCompanyCardData: InlineCardData = {
-              name: data?.company?.company_name,
-              city: data?.company?.company_city,
-              country: data?.company?.company_country,
-              website: data?.company?.company_website,
-              logo: data?.company?.company_logo,
-              type: 'company',
-            }
-            setStreamId(uuid)
-
-            setActiveProfile(
-              data?.company?.company_name,
-              'company',
-              data?.company?.company_website || '',
-              data?.company?.company_logo || '',
-              data?.company?.company_city || '',
-              data?.company?.company_country || ''
-            )
-            append({
-              id: uuid,
-              role: 'inline_card',
-              content: '',
-              data: newCompanyCardData,
-            })
-            setIsCanvasOpen(true)
-          }
-
-          if (eventType === 'investor_profile_card') {
-            if (processingBuffer.trim()) {
-              append({ role: 'assistant', content: processingBuffer })
-              processingBuffer = ''
-              setStreamingMessage('')
-            }
-            setIsSearching('idle')
-            setStreamingCanvasContent('')
-            setMarkdown('')
-            setSources([])
-            setMarkdownSources([])
-            const newInvestorCardData: InlineCardData = {
-              name: data?.investor?.investor_name,
-              city: data?.investor?.investor_city,
-              country: data?.investor?.investor_country,
-              website: data?.investor?.investor_website,
-              logo: data?.investor?.investor_logo,
-              type: 'investor',
-            }
-            setStreamId(uuid)
-            setActiveProfile(
-              data?.investor?.investor_name,
-              'investor',
-              data?.investor?.investor_website || '',
-              data?.investor?.investor_logo || '',
-              data?.investor?.investor_city || '',
-              data?.investor?.investor_country || ''
-            )
-            append({
-              id: uuid,
-              role: 'inline_card',
-              content: '',
-              data: newInvestorCardData,
-            })
-            setIsCanvasOpen(true)
-          }
-
-          //--------Company Profile ----------
-          if (eventType === 'company_profile') {
-            const text = data?.text || ''
-            const stage = data?.meta?.stage
-
-            if (stage === 'streaming') {
-              setIsCanvasOpen(true)
-              setIsSearching('idle')
-              setStreamingCanvasContent(prev => prev + text)
-            }
-          }
-          //----Sources -----
-          if (eventType === 'sources') {
-            const incoming = Array.isArray(data?.sources) ? data.sources : []
-            setSources(prevSources => [...prevSources, ...incoming])
-          }
-
-          //--------Investor Profile ----------
-          if (eventType === 'investor_profile') {
-            const text = data?.text || ''
-            const stage = data?.meta?.stage
-
-            if (stage === 'streaming') {
-              setIsCanvasOpen(true)
-              setIsSearching('idle')
-              setStreamingCanvasContent(prev => prev + text)
-            }
-          }
-
-          //--------Company List ----------
           if (eventType === 'list_card') {
             if (processingBuffer.trim()) {
               append({ role: 'assistant', content: processingBuffer })
@@ -476,15 +354,6 @@ const Chat = ({
     }
   }, [])
 
-  useEffect(() => {
-    if (!!streamingCanvasContent && !isStreaming && streamId) {
-      const messageToUpdate = messages.find(m => m.id === streamId)
-      if (messageToUpdate) {
-        updateMessage(messageToUpdate.id, streamingCanvasContent, sources)
-      }
-    }
-  }, [streamingCanvasContent, isStreaming, streamId, updateMessage, sources])
-
   if (!!id && initialMessages?.length === 0) {
     return (
       <div className="flex flex-1 min-h-0 h-full justify-center items-center">
@@ -500,9 +369,6 @@ const Chat = ({
       setActiveTab={setActiveTab}
       endRef={endRef}
       streamingMessage={streamingMessage}
-      streamingCanvasContent={streamingCanvasContent}
-      setStreamingCanvasContent={setStreamingCanvasContent}
-      sources={sources}
       handleSend={handleSend}
       userId={userId}
       isPending={isPending}

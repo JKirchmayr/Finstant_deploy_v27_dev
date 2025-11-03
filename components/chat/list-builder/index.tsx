@@ -8,6 +8,7 @@ import { AddColumnProvider } from '@/context/newColumn'
 import ChatDataTable from './ChatDataTable'
 import { generateColumns } from './columns' // UPDATE: Only import generateColumns
 import { useIsMobile } from '@/hooks/use-mobile'
+import ListPanel from './ListPanel'
 
 interface ListBuilderProps {
   listData: any[]
@@ -16,22 +17,10 @@ interface ListBuilderProps {
 }
 
 export default function ListBuilder({ listData, title, type }: ListBuilderProps) {
-  const isMobile = useIsMobile()
-  const [expand, setExpand] = useState<boolean>(false)
-  const { isStreaming, isCopilotOpen, activeList } = useChatStore()
-  // console.log(listData)
-  // console.log(activeList.isLoading)
-  const columns = () => generateColumns(listData, type, expand, isStreaming)
-
-  // console.log(columns())
-
-  const handleExpand = () => setExpand(true)
-  const handleCollapse = () => setExpand(false)
-
   return (
     <motion.div
-      className="absolute right-0 top-0 z-30 flex h-full w-full flex-col border-l bg-background md:relative md:w-[65%]"
-      style={{ width: isMobile ? '100%' : !isCopilotOpen ? '100%' : '65%' }}
+      className="absolute right-0 top-0 z-30 flex h-full w-full flex-col border-l bg-background md:relative "
+      // style={{ width: isMobile ? '100%' : !isCopilotOpen ? '100%' : '65%' }}
       initial={{ opacity: 0, x: 0 }}
       animate={{ opacity: 1 }}
       exit={{ x: '100%' }}
@@ -39,21 +28,7 @@ export default function ListBuilder({ listData, title, type }: ListBuilderProps)
       // exit={{ opacity: 0, width: 0 }}
       // transition={{ duration: 0.1 }}
     >
-      <div className="flex-1 overflow-auto pt-3 pb-0 pl-0 pr-0">
-        <AddColumnProvider>
-          <ChatDataTable
-            data={listData}
-            columns={columns()}
-            isLoading={(isStreaming && listData.length === 0) || (activeList?.isLoading ?? false)}
-            titleName={title}
-            defaultPinnedColumns={['select', 'rowNumber', 'NAME']}
-            expand={expand}
-            handleExpand={handleExpand}
-            handleCollapse={handleCollapse}
-            // toggleExpand={toggleExpand}
-          />
-        </AddColumnProvider>
-      </div>
+      <ListPanel listData={listData} title={title} type={type} />
     </motion.div>
   )
 }

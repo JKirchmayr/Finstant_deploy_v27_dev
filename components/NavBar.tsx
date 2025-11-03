@@ -16,11 +16,8 @@ import { createClient } from '@/lib/supabase/client'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/store/authStore'
-import { useFileStore } from '@/store/useCompanyProfile'
-import { InlineCard } from './chat/InlineCard'
 import { useChatStore } from '@/store/chatStore'
 import { InlineListCard } from './chat/InlineListCard'
-import { Source } from './chat/chat.types'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -97,50 +94,27 @@ const FilesDropdown = () => {
             {/* 5. Dynamic Content Area */}
             <div className="flex-1 p-2 overflow-y-auto space-y-2" onClick={() => setIsOpen(false)}>
               {inlineCards.length > 0 ? (
-                inlineCards.map((m, index) =>
-                  m.role === 'inline_card' ? (
-                    <InlineCard
-                      key={index}
-                      name={m.data.name}
-                      city={m.data.city}
-                      country={m.data.country}
-                      content={m.content}
-                      website={m.data.website}
-                      logo={m.data.logo}
-                      type={m.data.type}
-                      isLoading={m.loading || (m as any).message_id === loadingMessageId}
-                      onClick={() => {
-                        handleProfileClick(
-                          m.id || '',
-                          (m as any)?.profile_id || '',
-                          m.sources,
-                          (m as any)?.message_id
-                        )
-                      }}
-                      isStreaming={isStreaming}
-                    />
-                  ) : (
-                    <InlineListCard
-                      key={index}
-                      title={m.data?.profile?.title || m?.data?.title}
-                      itemCount={
-                        m.data?.profile?.estimated_list_item_count || m?.data?.estimated_list_count
-                      }
-                      isLoading={m.loading || (m as any).message_id === loadingMessageId}
-                      onClick={() => {
-                        handleListCardClick(
-                          m.id,
-                          m.data,
-                          m.data?.profile?.type || m?.data?.type,
-                          (m as any).list_id ?? '',
-                          (m as any)?.message_id || ''
-                        )
-                        setSourcesOpen(false)
-                      }}
-                      isStreaming={isStreaming}
-                    />
-                  )
-                )
+                inlineCards.map((m, index) => (
+                  <InlineListCard
+                    key={index}
+                    title={m.data?.profile?.title || m?.data?.title}
+                    itemCount={
+                      m.data?.profile?.estimated_list_item_count || m?.data?.estimated_list_count
+                    }
+                    isLoading={m.loading || (m as any).message_id === loadingMessageId}
+                    onClick={() => {
+                      handleListCardClick(
+                        m.id,
+                        m.data,
+                        m.data?.profile?.type || m?.data?.type,
+                        (m as any).list_id ?? '',
+                        (m as any)?.message_id || ''
+                      )
+                      setSourcesOpen(false)
+                    }}
+                    isStreaming={isStreaming}
+                  />
+                ))
               ) : (
                 <div className="flex items-center justify-center h-full text-center text-sm text-gray-500">
                   <p>No files generated in this session.</p>

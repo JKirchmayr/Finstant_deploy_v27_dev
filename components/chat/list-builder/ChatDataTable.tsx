@@ -438,10 +438,9 @@ IChatDataTableProps<T>) => {
         ref={tableRef}
       >
         <Table
-          className="!w-full bg-background [&_td]:border-border table-fixed border-separate border-spacing-0 [&_tfoot_td]:border-t [&_tr]:border-none [&_tr:not(:last-child)_td]:border-b [&_thead]:border-b-0"
-          // style={{ width: table.getTotalSize() }}
+        // style={{ width: table.getTotalSize() }}
         >
-          <TableHeader className="bg-white text-[13px] h-8 sticky top-0 z-10">
+          <TableHeader className="">
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id} className="bg-muted/50">
                 {headerGroup.headers.map(header => {
@@ -454,7 +453,6 @@ IChatDataTableProps<T>) => {
                   return (
                     <TableHead
                       key={header.id}
-                      className="text-foreground/70 group border-b relative h-10 truncate data-pinned:bg-background px-4 text-left"
                       colSpan={header.colSpan}
                       style={{ ...getPinningStyles(column) }}
                       data-pinned={isPinned || undefined}

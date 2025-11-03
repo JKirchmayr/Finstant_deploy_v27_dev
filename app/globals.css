@@ -367,7 +367,6 @@ body {
   border: none !important;
 }
 
-/* Custom thin scrollbar styles */
 * {
   scrollbar-width: thin;
   scrollbar-color: #888 transparent;

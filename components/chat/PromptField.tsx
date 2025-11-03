@@ -40,12 +40,7 @@ export const PromptField = ({
     handleSend(e)
   }
   return (
-    <div
-      className={cn('h-[145px] w-full px-2 ', {
-        'h-[140px]': messages.length > 0,
-      })}
-      style={{ transition: 'all 0.3s' }}
-    >
+    <div>
       <form
         onSubmit={internalHandleSend}
         className="focus-within:border-gray-300 bg-background border-gray-300 relative rounded-xl border transition-shadow"
@@ -69,7 +64,7 @@ export const PromptField = ({
             id="chat-main-textarea"
             name="content"
             className={cn(
-              'resize-none max-h-[100px] overflow-auto w-full flex-1 p-3 pb-1.5 text-sm outline-none ring-0 placeholder:text-gray-500'
+              'resize-none max-h-34 overflow-auto w-full flex-1 p-3 pb-1.5 text-sm outline-none ring-0 placeholder:text-gray-500'
               // { "max-h-[150px]": messages.length > 0 }
             )}
           />

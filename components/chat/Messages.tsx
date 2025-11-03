@@ -1,17 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { cn } from '../../lib/utils'
 import { Markdown } from '../markdown'
-import { InlineCard } from './InlineCard'
 import TypingDots from '../TypingDots'
-import { useFileStore } from '@/store/useCompanyProfile'
-import { Message, Source } from './chat.types'
+import { Message } from './chat.types'
 import { InlineListCard } from './InlineListCard'
 import { useChatStore } from '@/store/chatStore'
 import { GlobeAltIcon } from '@heroicons/react/24/outline'
 import { Loader2 } from 'lucide-react'
-import { useSessionListDetails, useSessionProfileDetails } from '@/queries/sessions'
 import { useParams } from 'next/navigation'
-import { normalizeListData } from '@/utils/normalizeListData'
 import { useMessageInteractions } from '@/hooks/useMessageInteractions'
 
 type MessagesProps = {
@@ -65,27 +61,7 @@ export const Messages = ({
               })}
             >
               {isChatMessage && <Markdown>{m.content}</Markdown>}
-              {isInlineCard && (
-                <InlineCard
-                  name={m.data.name}
-                  city={m.data.city}
-                  country={m.data.country}
-                  content={m.content}
-                  website={m.data.website}
-                  logo={m.data.logo}
-                  type={m.data.type}
-                  isLoading={m.loading || (m as any).message_id === loadingMessageId}
-                  onClick={() => {
-                    handleProfileClick(
-                      m.id || '',
-                      (m as any)?.profile_id || '',
-                      m.sources,
-                      (m as any)?.message_id
-                    )
-                  }}
-                  isStreaming={isStreaming}
-                />
-              )}
+
               {isInlineListCard && (
                 <InlineListCard
                   title={m.data?.profile?.title || m?.data?.title}
