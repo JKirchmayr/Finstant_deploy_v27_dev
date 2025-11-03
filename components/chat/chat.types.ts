@@ -67,3 +67,5 @@ export interface Evaluation {
   SATISFIED: 'yes' | 'no'
   REFERENCES: Reference[]
 }
+
+export type TabType = 'Investors' | 'Companies'

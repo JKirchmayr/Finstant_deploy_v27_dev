@@ -6,13 +6,12 @@ import { Messages } from './Messages'
 import { useChatStore } from '@/store/chatStore'
 import { AnimatePresence, motion } from 'framer-motion'
 import ListBuilder from './list-builder'
+import { NoList } from './list-builder/NoList'
 
 interface MainChatProps {
-  activeTab: TabKey
   handleSend: (e: React.FormEvent) => Promise<void>
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   handleStopStreaming: () => void
-  setActiveTab: (tab: TabKey) => void
   endRef: React.RefObject<HTMLDivElement>
   streamingMessage: string
   userId: string
@@ -20,8 +19,6 @@ interface MainChatProps {
 }
 
 export default function MainChat({
-  activeTab,
-  setActiveTab,
   handleSend,
   handleStopStreaming,
   endRef,
@@ -29,16 +26,8 @@ export default function MainChat({
   userId,
   isPending,
 }: MainChatProps) {
-  const {
-    messages,
-    input,
-    setInput,
-    isStreaming,
-    activeListData,
-    activeList,
-    setIsListPanelOpen,
-    isCopilotOpen,
-  } = useChatStore()
+  const { messages, input, setInput, isStreaming, activeListData, activeList, isCopilotOpen } =
+    useChatStore()
 
   return (
     <div className="flex h-full overflow-hidden relative ">
@@ -46,11 +35,11 @@ export default function MainChat({
         {isCopilotOpen && (
           <motion.div
             className="flex flex-col h-full min-h-0 "
-            style={{ width: isCopilotOpen ? '35%' : '0%' }}
+            style={{ width: isCopilotOpen ? '30%' : '0%' }}
             initial={{ opacity: 0, width: 0 }}
-            animate={{ opacity: 1, width: '35%' }}
+            animate={{ opacity: 1, width: '30%' }}
             exit={{ opacity: 0, width: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.1 }}
           >
             <div className="flex-1 min-h-0 flex flex-col">
               <Messages
@@ -61,7 +50,7 @@ export default function MainChat({
                 userId={userId}
               />
             </div>
-            <div className="flex-shrink-0 p-4 bg-background min-h-fit">
+            <div className="flex-shrink-0 p-2 bg-background min-h-fit">
               <PromptField
                 handleSend={handleSend}
                 input={input}
@@ -78,7 +67,9 @@ export default function MainChat({
       </AnimatePresence>
 
       <AnimatePresence initial={false}>
-        <ListBuilder listData={activeListData} title={activeList.title} type={activeList.type} />
+        <div className="flex-1 relative" style={{ width: isCopilotOpen ? '70%' : '100%' }}>
+          {!activeList.title ? <NoList /> : <ListBuilder />}
+        </div>
       </AnimatePresence>
     </div>
   )

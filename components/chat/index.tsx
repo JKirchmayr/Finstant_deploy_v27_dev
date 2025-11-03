@@ -1,13 +1,12 @@
 'use client'
-import { cn, tryParseJSON } from '@/lib/utils'
+import { tryParseJSON } from '@/lib/utils'
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { useChatStore } from '@/store/chatStore'
 import { v4 } from 'uuid'
-import { InlineCardData, InlineListCardData, Message, Source } from './chat.types'
+import { Message } from './chat.types'
 import MainChat from './MainChat'
-import { TabKey } from './Suggestions'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { Loader } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useStopWebset } from '@/queries/sessions'
@@ -27,11 +26,9 @@ const Chat = ({
   const userId = user?.user_id ?? ''
   // console.log({ initialMessages })
   const {
-    messages,
     input,
     append,
     setInput,
-    updateMessage,
     updateListData,
     isStreaming,
     setIsStreaming,
@@ -40,25 +37,28 @@ const Chat = ({
     streamListData,
     setIsSearching,
     setMessages,
-    clearActiveProfile,
     clearActiveList,
     openListPanel,
+    activeTab,
+    setActiveList,
+    activeList,
+    messages,
   } = useChatStore()
 
   const [sessionId, setSessionId] = useState<string | null>(id || null)
   const [streamingMessage, setStreamingMessage] = useState<string>('')
-  const [activeTab, setActiveTab] = useState<TabKey>('research')
   const [streamId, setStreamId] = useState<string>('')
   const [websetId, setWebsetId] = useState<string>('')
+  const [newColumns, setNewColumns] = useState<any[]>([])
 
   const endRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<AbortController | null>(null)
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  const router = useRouter()
   const queryClient = useQueryClient()
   const { mutate: stopExa, isPending } = useStopWebset()
 
+  console.log({ initialMessages })
   useEffect(() => {
     if (!isNewSession && initialMessages.length > 0) {
       setMessages(initialMessages)
@@ -73,7 +73,6 @@ const Chat = ({
     if (isCopilot && isNewSession) {
       setSessionId(null)
       setMessages([])
-      clearActiveProfile()
       clearActiveList()
       setIsStreaming(false)
     }
@@ -108,8 +107,7 @@ const Chat = ({
   const handleSend = async (e: React.FormEvent) => {
     let processingBuffer = ''
     e.preventDefault()
-    if (!input.trim()) return
-    if (!userId.trim()) return
+    if (!input.trim() || !userId.trim() || isStreaming) return
 
     const promptToSend = input.trim()
 
@@ -118,6 +116,12 @@ const Chat = ({
     setStreamId('')
     setWebsetId('')
     const uuid = v4()
+    let listMeta: {
+      title: string
+      type: 'company' | 'investor' | 'transaction' | 'people'
+      itemCount: number
+    } | null = null
+    let schemaColumns: any[] = []
     const listMap = new Map<string, any>()
 
     append({ role: 'user', content: promptToSend })
@@ -142,6 +146,7 @@ const Chat = ({
           user_prompt: promptToSend,
           user_id: userId,
           session_id: sessionId,
+          toggle_input: activeTab,
         }),
         signal: controllerRef.current.signal,
       })
@@ -165,7 +170,7 @@ const Chat = ({
             processingBuffer = ''
           }
           if (listMap.size > 0) {
-            updateListData(uuid, Array.from(listMap.values()))
+            updateListData(uuid, Array.from(listMap.values()), schemaColumns)
           }
           finalEventReceived = true
           break
@@ -182,6 +187,7 @@ const Chat = ({
           if (!parsed) continue
 
           const { data, event: eventType } = parsed
+          // console.log({ data, eventType })
           scrollToBottom()
           if (parsed?.data?.session_id && !sessionId) {
             setSessionId(parsed.data.session_id)
@@ -212,7 +218,7 @@ const Chat = ({
             }
             if (listMap.size > 0) {
               const finalListData = Array.from(listMap.values())
-              updateListData(uuid, finalListData)
+              updateListData(uuid, finalListData, schemaColumns)
             }
             break
           }
@@ -244,7 +250,9 @@ const Chat = ({
             const listCardTitle = listCardData.list_title || 'List'
             const entityType = listCardData.entity_type || 'company'
             setIsSearching('idle')
-            openListPanel(uuid, listCardTitle, [], itemCount, entityType)
+            listMeta = { title: listCardTitle, type: entityType, itemCount }
+            // Open panel in loading state without columns; will update when list_schema arrives
+            openListPanel(uuid, listCardTitle, [], itemCount, entityType, [], true)
             setListProfileData([])
             setIsReading(true)
             setIsSearching('searching')
@@ -257,11 +265,68 @@ const Chat = ({
                   title: listCardTitle,
                   estimated_list_item_count: itemCount,
                   type: entityType,
+                  columns: schemaColumns,
                 },
                 list: [],
               },
             })
           }
+
+          if (eventType === 'list_schema') {
+            const listSchemaData = data || {}
+            schemaColumns = Array.isArray(listSchemaData?.columns) ? listSchemaData.columns : []
+
+            // Update active list with columns
+            if (listMeta) {
+              openListPanel(
+                uuid,
+                listMeta.title,
+                [],
+                listMeta.itemCount,
+                listMeta.type,
+                schemaColumns,
+                false
+              )
+            }
+            if (schemaColumns.length > 0) {
+              setNewColumns(schemaColumns)
+            }
+          }
+
+          // if (eventType === 'list_row') {
+          //   const rowPayload = data || {}
+
+          //   console.log({ rowPayload })
+          //   const websetItemId = rowPayload?.webset_item_id
+          //   const rowId = rowPayload?.row_id || websetItemId
+          //   const rowPosition = rowPayload?.row_position
+          //   const cells = rowPayload?.cells || {}
+
+          //   if (!rowId || !cells) continue
+
+          //   const flatRow: Record<string, any> = {
+          //     ITEM_ID: rowId,
+          //     ROW_POSITION: rowPosition,
+          //     WEBSET_ITEM_ID: websetItemId,
+          //   }
+
+          //   for (const cellKey of Object.keys(cells)) {
+          //     const cell = cells[cellKey]
+          //     if (!cell || typeof cell !== 'object') continue
+          //     const k = cell.key || cellKey
+          //     if (k) {
+          //       flatRow[k] = cell.value
+          //       if (k === 'NAME' && cell.logo) {
+          //         flatRow.LOGO = cell.logo
+          //       }
+          //     }
+          //   }
+
+          //   const mapKey = String(rowId).toLowerCase()
+          //   const currentEntity = listMap.get(mapKey) || {}
+          //   listMap.set(mapKey, { ...currentEntity, ...flatRow })
+          //   streamListData(Array.from(listMap.values()))
+          // }
 
           if (
             eventType === 'ENTITY_PROPERTIES' ||
@@ -305,7 +370,7 @@ const Chat = ({
           })
           if (listMap.size > 0) {
             const finalListData = Array.from(listMap.values())
-            updateListData(uuid, finalListData)
+            updateListData(uuid, finalListData, schemaColumns)
           }
         } else {
           append({
@@ -343,6 +408,12 @@ const Chat = ({
         scrollTimeoutRef.current = null
       }
     }
+    const messageToUpdate = messages.find(m => m.id === streamId)
+    console.log({ messageToUpdate, streamId })
+    if (messageToUpdate) {
+      messageToUpdate.data.profile.columns = newColumns
+      setMessages(messages.map(m => (m.id === streamId ? messageToUpdate : m)))
+    }
   }
   // console.log({ websetId })
 
@@ -354,6 +425,17 @@ const Chat = ({
     }
   }, [])
 
+  console.log({ streamId })
+
+  // useEffect(() => {
+  //   if (newColumns.length > 0 && !isStreaming && streamId && messages.length > 0) {
+  //     const messageToUpdate = messages.find(m => m.id === streamId)
+  //     if (messageToUpdate) {
+  //       messageToUpdate.data.profile.columns = newColumns
+  //     }
+  //   }
+  // }, [newColumns, isStreaming, streamId, messages])
+
   if (!!id && initialMessages?.length === 0) {
     return (
       <div className="flex flex-1 min-h-0 h-full justify-center items-center">
@@ -364,9 +446,7 @@ const Chat = ({
 
   return (
     <MainChat
-      activeTab={activeTab}
       handleStopStreaming={handleStopStreaming}
-      setActiveTab={setActiveTab}
       endRef={endRef}
       streamingMessage={streamingMessage}
       handleSend={handleSend}

@@ -9,6 +9,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import { useChatStore } from '@/store/chatStore'
+import { Button } from '../ui/button'
+import { ButtonGroup } from '../ui/button-group'
 
 export const PromptField = ({
   handleSend,
@@ -26,6 +29,7 @@ export const PromptField = ({
   messages: any
 }) => {
   const textareaRef = useRef<any>(null)
+  const { activeTab, setActiveTab } = useChatStore()
   useEffect(() => {
     const textarea = textareaRef.current
     if (textarea) {
@@ -45,6 +49,24 @@ export const PromptField = ({
         onSubmit={internalHandleSend}
         className="focus-within:border-gray-300 bg-background border-gray-300 relative rounded-xl border transition-shadow"
       >
+        <ButtonGroup className="px-3 pt-3 grid grid-cols-2 w-full">
+          <Button
+            size="xs"
+            type="button"
+            variant={activeTab === 'Companies' ? 'secondary' : 'outline'}
+            onClick={() => setActiveTab('Companies')}
+          >
+            Companies
+          </Button>
+          <Button
+            size="xs"
+            type="button"
+            variant={activeTab === 'Investors' ? 'secondary' : 'outline'}
+            onClick={() => setActiveTab('Investors')}
+          >
+            Investors
+          </Button>
+        </ButtonGroup>
         <div className="@container/textarea bg-background relative z-10 grid min-h-[100px] rounded-xl overflow-hidden">
           <TextareaAutosize
             ref={textareaRef}
@@ -82,7 +104,7 @@ export const PromptField = ({
                     <span>Stop</span>
                   </span>
                 ) : (
-                  'Ask Finstant'
+                  'Create List'
                 )}
               </button>
             </div>

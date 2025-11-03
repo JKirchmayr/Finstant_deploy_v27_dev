@@ -286,48 +286,6 @@ IChatDataTableProps<T>) => {
     <div className="w-full flex h-full flex-col gap-3">
       {!noHeader && (
         <div className="">
-          <div className="pb-1 pt-0 pl-2 pr-2 flex justify-between items-center ">
-            <div className="flex gap-2 items-center">
-              <Tooltip>
-                <TooltipTrigger asChild className="hidden md:block">
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={toggleChatPanel}
-                    disabled={isStreaming}
-                  >
-                    {isCopilotOpen ? <ChevronLeft className="" /> : <ChevronRight className="" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="left" align="center">
-                  <p>{!isCopilotOpen ? 'Open Chat Panel' : 'Expand List Panel'}</p>
-                </TooltipContent>
-              </Tooltip>
-              <p className="text-base font-medium mb-0">{titleName}</p>
-            </div>
-            <div className="flex gap-2 items-center">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    disabled={isMobile ? false : isStreaming}
-                    onClick={() => {
-                      if (!isCopilotOpen) {
-                        setIsCopilotOpen(true)
-                      }
-                      closeListPanel()
-                    }}
-                  >
-                    <X className="" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="left" align="center">
-                  <p>Close This Panel</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-          </div>
           <div className="pt-2 pb-0 pr-2 pl-2">
             <div
               className={cn(

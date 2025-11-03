@@ -4,14 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { EntityData, Evaluation, Reference } from '../chat.types'
-import {
-  CheckCircle2,
-  XCircle,
-  Link as LinkIcon,
-  Briefcase,
-  DollarSign,
-  Package,
-} from 'lucide-react'
+import { CheckCircle2, Link as LinkIcon } from 'lucide-react'
 import Image from 'next/image'
 import { useChatStore } from '@/store/chatStore'
 import { cn } from '@/lib/utils'
