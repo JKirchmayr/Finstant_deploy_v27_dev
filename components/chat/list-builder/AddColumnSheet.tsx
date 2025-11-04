@@ -15,53 +15,9 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useChatStore } from '@/store/chatStore'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { SchemaColumnType } from '../chat.types'
 
-const availableColumns = [
-  {
-    column_id: 'c1',
-    key: 'CONTACT_NAME',
-    column_name: 'Contact Name',
-    data_type: 'string',
-    column_position: 1,
-    default_visible: true,
-    source: 'web_search',
-    metadata: {
-      sortable: true,
-      filterable: true,
-      icon: 'company',
-    },
-  },
-  {
-    column_id: 'c2',
-    key: 'NEWS_DESCRIPTION',
-    column_name: 'News Description',
-    data_type: 'string',
-    column_position: 2,
-    default_visible: true,
-    source: 'web_search',
-    metadata: {
-      sortable: false,
-      filterable: false,
-      icon: 'text',
-    },
-  },
-  {
-    column_id: 'c3',
-    key: 'PEOPLE',
-    column_name: 'People',
-    data_type: 'text',
-    column_position: 3,
-    default_visible: true,
-    source: 'web_search',
-    metadata: {
-      sortable: false,
-      filterable: false,
-      icon: 'link',
-    },
-  },
-]
 const dataTypes = ['text', 'number', 'date', 'link']
 
 export function AddColumnSheet() {
@@ -74,51 +30,68 @@ export function AddColumnSheet() {
   const [outputDataType, setOutputDataType] = useState<string>('text')
   const [prompt, setPrompt] = useState<string>('')
 
+  const availableColumns =
+    activeList?.columns?.filter((column: SchemaColumnType) => column.default_visible === false) ||
+    []
   const handleSave = () => {
-    const existing = Array.isArray(activeList?.columns)
-      ? (activeList.columns as SchemaColumnType[])
-      : []
-
-    let maxIdNum = existing
-      .map(col => parseInt(String(col.column_id).replace(/[^0-9]/g, ''), 10))
-      .filter(n => !Number.isNaN(n))
-      .reduce((a, b) => Math.max(a, b), 0)
-
-    let maxPosition = existing
-      .map(col => Number(col.column_position) || 0)
-      .reduce((a, b) => Math.max(a, b), 0)
-
-    const usedIds = new Set(existing.map(col => col.column_id))
-    const usedPositions = new Set(existing.map(col => col.column_position))
-    const existingKeys = new Set(existing.map(col => col.key))
-    const newKeys = new Set<string>()
-
-    const adjustedNewColumns: SchemaColumnType[] = []
-    for (const col of columns) {
-      // Skip duplicates by key (already present or repeated in selection)
-      if (existingKeys.has(col.key) || newKeys.has(col.key)) continue
-
-      let updated: SchemaColumnType = { ...col }
-
-      // Resolve ID/position conflicts against existing/added
-      if (usedIds.has(updated.column_id) || usedPositions.has(updated.column_position)) {
-        maxIdNum += 1
-        maxPosition += 1
-        updated = {
-          ...updated,
-          column_id: `c${maxIdNum}`,
-          column_position: maxPosition,
-        }
-      }
-
-      usedIds.add(updated.column_id)
-      usedPositions.add(updated.column_position)
-      newKeys.add(updated.key)
-      adjustedNewColumns.push(updated)
+    if (!availableColumns) {
+      setIsAddColumnSheetOpen(false)
+      return
     }
+    // const existing = Array.isArray(activeList?.columns)
+    //   ? (activeList.columns as SchemaColumnType[])
+    //   : []
 
-    const merged = [...existing, ...adjustedNewColumns]
+    // let maxIdNum = existing
+    //   .map(col => parseInt(String(col.column_id).replace(/[^0-9]/g, ''), 10))
+    //   .filter(n => !Number.isNaN(n))
+    //   .reduce((a, b) => Math.max(a, b), 0)
 
+    // let maxPosition = existing
+    //   .map(col => Number(col.column_position) || 0)
+    //   .reduce((a, b) => Math.max(a, b), 0)
+
+    // const usedIds = new Set(existing.map(col => col.column_id))
+    // const usedPositions = new Set(existing.map(col => col.column_position))
+    // const existingKeys = new Set(existing.map(col => col.key))
+    // const newKeys = new Set<string>()
+
+    // const adjustedNewColumns: SchemaColumnType[] = []
+    // for (const col of columns) {
+    //   // Skip duplicates by key (already present or repeated in selection)
+    //   if (existingKeys.has(col.key) || newKeys.has(col.key)) continue
+
+    //   let updated: SchemaColumnType = { ...col }
+
+    //   // Resolve ID/position conflicts against existing/added
+    //   if (usedIds.has(updated.column_id) || usedPositions.has(updated.column_position)) {
+    //     maxIdNum += 1
+    //     maxPosition += 1
+    //     updated = {
+    //       ...updated,
+    //       column_id: `c${maxIdNum}`,
+    //       column_position: maxPosition,
+    //     }
+    //   }
+
+    //   usedIds.add(updated.column_id)
+    //   usedPositions.add(updated.column_position)
+    //   newKeys.add(updated.key)
+    //   adjustedNewColumns.push(updated)
+    // }
+
+    // const merged = [...existing, ...adjustedNewColumns]
+
+    // slected columns default_visible to true
+
+    const newCols = columns.map(column => ({ ...column, default_visible: true }))
+
+    const merged = activeList.columns.map(column =>
+      newCols.find(newCol => newCol.key === column.key)
+        ? { ...column, default_visible: true }
+        : column
+    )
+    // console.log({ merged })
     setMessages(
       messages.map(message =>
         message.id === activeListMessageId
@@ -187,6 +160,12 @@ export function AddColumnSheet() {
                     {column.column_name}
                   </ToggleGroupItem>
                 ))}
+                {availableColumns.length === 0 && (
+                  <div className="p-2 border bg-muted-foreground/20 rounded-md">
+                    <p className="font-medium">All columns are visible</p>
+                    <p className="text-xs text-muted-foreground">No new columns available to add</p>
+                  </div>
+                )}
               </ToggleGroup>
             </>
           )}

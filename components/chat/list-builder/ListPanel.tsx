@@ -34,6 +34,25 @@ export default function ListPanel({ listData, title, type }: ListBuilderProps) {
     return pinnedColumns
   }, [activeList.columns])
 
+  const initialColumnVisibility = useMemo(() => {
+    const visibility: Record<string, boolean> = {
+      select: true,
+      rowNumber: true,
+    }
+    for (const col of activeList.columns) {
+      // TanStack: false => hidden, true/undefined => visible
+      if (col && col.key) {
+        if (col.default_visible === false) {
+          visibility[col.key] = false
+        } else {
+          // leave as true/undefined to keep visible; setting true explicitly is fine
+          visibility[col.key] = true
+        }
+      }
+    }
+    return visibility
+  }, [activeList.columns])
+
   return (
     <div className="flex-1 overflow-auto pt-3 pb-0 pl-0 pr-0">
       <MatrixDataTable
@@ -42,6 +61,7 @@ export default function ListPanel({ listData, title, type }: ListBuilderProps) {
         isLoading={(isStreaming && listData.length === 0) || (activeList?.isLoading ?? false)}
         // titleName={title}
         defaultPinnedColumns={defaultPinnedColumns}
+        initialColumnVisibility={initialColumnVisibility}
         rowHeight={rowHeight}
         setRowHeight={setRowHeight}
       />

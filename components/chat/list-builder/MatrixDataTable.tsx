@@ -66,6 +66,7 @@ interface IChatDataTableProps<T extends any> {
   columns: ColumnDef<T>[]
   isLoading: boolean
   defaultPinnedColumns?: string[]
+  initialColumnVisibility?: VisibilityState
   rowHeight: RowHeightValue
   setRowHeight: (height: RowHeightValue) => void
 }
@@ -87,12 +88,15 @@ const MatrixDataTable = <T extends any>({
   columns,
   isLoading,
   defaultPinnedColumns,
+  initialColumnVisibility,
   rowHeight,
   setRowHeight,
 }: IChatDataTableProps<T>) => {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+    initialColumnVisibility || {}
+  )
   const [rowSelection, setRowSelection] = useState({})
   const isMobile = useIsMobile()
   const tableRef = useRef<HTMLDivElement>(null)
@@ -121,6 +125,7 @@ const MatrixDataTable = <T extends any>({
         left: isMobile ? [] : defaultPinnedColumns,
         right: [],
       },
+      columnVisibility: initialColumnVisibility,
     },
     onStateChange: state => {
       setRowSelection([])
@@ -138,6 +143,12 @@ const MatrixDataTable = <T extends any>({
       right: [],
     })
   }, [isMobile, table, defaultPinnedColumns])
+
+  useEffect(() => {
+    if (initialColumnVisibility) {
+      setColumnVisibility(initialColumnVisibility)
+    }
+  }, [initialColumnVisibility])
 
   useEffect(() => {
     if (data.length > 0) {
