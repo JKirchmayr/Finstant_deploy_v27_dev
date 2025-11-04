@@ -5,10 +5,10 @@ import { useChatStore } from '@/store/chatStore'
 import { motion } from 'framer-motion'
 import { ColumnDef } from '@tanstack/react-table'
 import { AddColumnProvider } from '@/context/newColumn'
-import ChatDataTable from './ChatDataTable'
-import { generateColumns } from './columns' // UPDATE: Only import generateColumns
+import { generateColumns } from './columns'
 import { useIsMobile } from '@/hooks/use-mobile'
 import MatrixDataTable from './MatrixDataTable'
+import { RowHeightValue } from '@/types/data-grid'
 
 interface ListBuilderProps {
   listData: any[]
@@ -17,32 +17,34 @@ interface ListBuilderProps {
 }
 
 export default function ListPanel({ listData, title, type }: ListBuilderProps) {
-  const [expand, setExpand] = useState<boolean>(false)
+  const [rowHeight, setRowHeight] = useState<RowHeightValue>('short')
   const { isStreaming, activeList } = useChatStore()
   // console.log(listData)
   // console.log(activeList.isLoading)
-  const columns = () => generateColumns(listData, type, expand, isStreaming)
+  const columns = () => generateColumns(type, rowHeight, isStreaming, activeList.columns)
 
-  // console.log(columns())
-
-  const handleExpand = () => setExpand(true)
-  const handleCollapse = () => setExpand(false)
+  const defaultPinnedColumns = useMemo(() => {
+    const pinnedColumns = ['select', 'rowNumber']
+    if (activeList.columns.length > 0) {
+      const nameColumn = activeList.columns.find(column => column.column_id === 'c1')
+      if (nameColumn) {
+        pinnedColumns.push(nameColumn.key)
+      }
+    }
+    return pinnedColumns
+  }, [activeList.columns])
 
   return (
     <div className="flex-1 overflow-auto pt-3 pb-0 pl-0 pr-0">
-      <AddColumnProvider>
-        <MatrixDataTable
-          data={listData}
-          columns={columns()}
-          isLoading={(isStreaming && listData.length === 0) || (activeList?.isLoading ?? false)}
-          titleName={title}
-          defaultPinnedColumns={['select', 'rowNumber', 'NAME']}
-          expand={expand}
-          handleExpand={handleExpand}
-          handleCollapse={handleCollapse}
-          // toggleExpand={toggleExpand}
-        />
-      </AddColumnProvider>
+      <MatrixDataTable
+        data={listData}
+        columns={columns()}
+        isLoading={(isStreaming && listData.length === 0) || (activeList?.isLoading ?? false)}
+        // titleName={title}
+        defaultPinnedColumns={defaultPinnedColumns}
+        rowHeight={rowHeight}
+        setRowHeight={setRowHeight}
+      />
     </div>
   )
 }

@@ -38,7 +38,7 @@ export const Messages = ({
   console.log({ messages })
 
   return (
-    <div className={cn('overflow-y-auto px-2 pt-4 space-y-2 noscroll flex-1 min-h-0')}>
+    <div className={cn('overflow-y-auto px-2 pt-4 space-y-2 relative noscroll flex-1 min-h-0')}>
       {messages.map((m, i) => {
         const isUser = m.role === 'user'
         const isInlineCard = m.role === 'inline_card'
@@ -48,16 +48,16 @@ export const Messages = ({
         return (
           <div
             key={i}
-            className={cn('flex', {
+            className={cn('flex ', {
               'justify-end': isUser,
               'justify-start': !isUser,
             })}
           >
             <div
-              className={cn('max-w-full text-sm leading-relaxed px-1 py-1 rounded-md', {
-                'ml-auto bg-secondary/40 border font-normal px-4 py-1 rounded-md max-w-sm  ':
+              className={cn('max-w-auto text-sm leading-relaxed px-1 py-1 rounded-md', {
+                'ml-auto bg-secondary/40 border sticky top-0 z-30 font-normal px-4 py-1 rounded-md max-w-sm  ':
                   isUser,
-                'text-gray-800 mr-auto border-none rounded-md': !isUser,
+                'text-gray-800 border-none rounded-md ': !isUser,
               })}
             >
               {isChatMessage && <Markdown>{m.content}</Markdown>}

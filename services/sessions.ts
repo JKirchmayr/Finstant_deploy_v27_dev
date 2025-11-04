@@ -24,7 +24,7 @@ export const getSessionMessages = async (sessionId: string, userId: string) => {
 // --- 2. Get Session List Details ---
 export const getSessionListDetails = async (listId: string, sessionId: string, userId: string) => {
   try {
-    const res = await api.get(`/session-lists/${listId}`, {
+    const res = await api.get(`/lists/${listId}/items`, {
       headers: { 'session-id': sessionId, 'user-id': userId },
     })
     return res.data

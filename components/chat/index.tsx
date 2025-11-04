@@ -58,13 +58,13 @@ const Chat = ({
   const queryClient = useQueryClient()
   const { mutate: stopExa, isPending } = useStopWebset()
 
-  // console.log({ initialMessages })
-  // useEffect(() => {
-  //   if (!isNewSession && initialMessages.length > 0) {
-  //     setMessages(initialMessages)
-  //     scrollToBottom()
-  //   }
-  // }, [isNewSession && initialMessages])
+  console.log({ initialMessages })
+  useEffect(() => {
+    if (!isNewSession && initialMessages.length > 0) {
+      setMessages(initialMessages)
+      scrollToBottom()
+    }
+  }, [isNewSession && initialMessages])
 
   const pathname = usePathname()
   const isCopilot = pathname === '/copilot'
@@ -424,8 +424,6 @@ const Chat = ({
       }
     }
   }, [])
-
-  console.log({ streamId })
 
   // useEffect(() => {
   //   if (newColumns.length > 0 && !isStreaming && streamId && messages.length > 0) {

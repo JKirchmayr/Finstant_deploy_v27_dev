@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { useChatStore } from '@/store/chatStore'
 import MatrixDataTable from './MatrixDataTable'
+import { AddColumnSheet } from './AddColumnSheet'
 
 export default function ListBuilder() {
   const { isStreaming, isCopilotOpen, setIsCopilotOpen, activeListData, activeList } =
@@ -17,7 +18,7 @@ export default function ListBuilder() {
     setIsCopilotOpen(!isCopilotOpen)
   }
 
-  console.log({ activeList, activeListData })
+  // console.log({ activeList, activeListData })
   return (
     <motion.div
       className="absolute right-0 top-0 z-30 flex h-full w-full flex-col border-l bg-background md:relative "
@@ -56,6 +57,7 @@ export default function ListBuilder() {
         </p>
       </div>
       <ListPanel listData={activeListData} title={activeList.title} type={activeList.type} />
+      <AddColumnSheet />
     </motion.div>
   )
 }

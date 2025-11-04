@@ -69,3 +69,18 @@ export interface Evaluation {
 }
 
 export type TabType = 'Investors' | 'Companies'
+
+export type SchemaColumnType = {
+  column_id: string
+  key: string
+  column_name: string
+  data_type: string
+  column_position: number
+  default_visible: boolean
+  source: string
+  metadata: {
+    sortable: boolean
+    filterable: boolean
+    icon: string
+  }
+}

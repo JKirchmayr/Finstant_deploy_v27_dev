@@ -9,6 +9,9 @@ import { format } from 'date-fns'
 import { DynamicHeader } from './DynamicHeader'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
+import { SchemaColumnType } from '../chat.types'
+import { RowHeightValue } from '@/types/data-grid'
+import { getLineCount } from '@/utils/table'
 
 const PulseLoading = () => {
   return (
@@ -37,10 +40,10 @@ const ensureProtocol = (url?: string) => {
 }
 
 export const generateColumns = (
-  data: any[],
   type: 'company' | 'investor' | 'transaction' | 'people',
-  expand: boolean,
-  isStreaming: boolean
+  rowHeight: RowHeightValue,
+  isStreaming: boolean,
+  schemaColumnsInput: SchemaColumnType[]
 ): ColumnDef<any>[] => {
   let columns: ColumnDef<any>[] = [
     {
@@ -79,18 +82,18 @@ export const generateColumns = (
     },
   ]
 
-  const { activeList } = useChatStore()
-  const schemaColumns = Array.isArray(activeList?.columns) ? (activeList.columns as any[]) : []
+  const { setIsAddColumnSheetOpen } = useChatStore()
+  const schemaColumns = Array.isArray(schemaColumnsInput) ? (schemaColumnsInput as any[]) : []
 
   // icon mapping now handled inside DynamicHeader
-
-  console.log({ schemaColumns })
 
   const sorted = [...schemaColumns].sort(
     (a, b) => (a?.column_position || 0) - (b?.column_position || 0)
   )
 
-  const dynamicCols: ColumnDef<any>[] = sorted.map((schema: any) => {
+  console.log({ sorted })
+
+  const dynamicCols: ColumnDef<any>[] = sorted.map((schema: SchemaColumnType) => {
     const key = (schema?.key || '').toString()
     const label = schema?.column_name || toTitle(key)
     const dataType = (schema?.data_type || '').toString().toLowerCase()
@@ -144,7 +147,7 @@ export const generateColumns = (
         cell: ({ row }) => {
           const val = row?.original?.[key]
           return (
-            <span>
+            <span className="block h-full whitespace-normal">
               {typeof val === 'number'
                 ? new Intl.NumberFormat().format(val)
                 : val || <span className="text-muted-foreground">n/a</span>}
@@ -191,8 +194,19 @@ export const generateColumns = (
         />
       ),
       cell: ({ row }) => (
-        <span>{row?.original?.[key] || <span className="text-muted-foreground">n/a</span>}</span>
+        <span
+          className={` whitespace-pre-line align-top`}
+          style={{
+            WebkitLineClamp: getLineCount(rowHeight),
+            WebkitBoxOrient: 'vertical',
+            display: '-webkit-box',
+            overflow: 'hidden',
+          }}
+        >
+          {row?.original?.[key] || <span className="text-muted-foreground size-full">n/a</span>}
+        </span>
       ),
+      size: 120,
     }
   })
 
@@ -200,11 +214,18 @@ export const generateColumns = (
     {
       id: 'addColumn',
       header: () => (
-        <Button variant="ghost" size="icon" className="w-full h-7 text-center">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="w-full h-7 text-center disabled:cursor-not-allowed "
+          disabled={isStreaming}
+          onClick={() => setIsAddColumnSheetOpen(true)}
+        >
           <Plus />
         </Button>
       ),
       cell: () => <p className="w-full text-center"></p>,
+      minSize: 90,
       size: 90,
       maxSize: 90,
     },

@@ -59,25 +59,15 @@ import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { TableRowsIcon } from '@/components/icons/table-icon'
 import { useAuthStore } from '@/store/authStore'
+import { RowHeightValue } from '@/types/data-grid'
 
 interface IChatDataTableProps<T extends any> {
   data: T[]
   columns: ColumnDef<T>[]
   isLoading: boolean
-  loadMoreData?: () => void
-  hasMoreData?: boolean
-  paginationOption?: boolean
-  filterBy?: string
   defaultPinnedColumns?: string[]
-  topbarClass?: string
-  noSearch?: boolean
-  titleName: string
-  noHeader?: boolean
-  addColumn?: boolean
-  expand?: boolean
-  // toggleExpand: () => void
-  handleExpand: () => void
-  handleCollapse: () => void
+  rowHeight: RowHeightValue
+  setRowHeight: (height: RowHeightValue) => void
 }
 
 // Helper function to compute pinning styles for columns
@@ -96,15 +86,10 @@ const MatrixDataTable = <T extends any>({
   data,
   columns,
   isLoading,
-  noHeader = false,
-  titleName,
-  addColumn = true,
   defaultPinnedColumns,
-  expand,
-  handleExpand,
-  handleCollapse,
-}: // toggleExpand,
-IChatDataTableProps<T>) => {
+  rowHeight,
+  setRowHeight,
+}: IChatDataTableProps<T>) => {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -273,129 +258,109 @@ IChatDataTableProps<T>) => {
 
   const rowDisabled = selectedRows?.length <= 0 || isStreaming
   const tableBodyRef = useRef<HTMLTableSectionElement>(null)
-  const [uniformRowHeight, setUniformRowHeight] = useState<number | null>(null)
 
-  useLayoutEffect(() => {
-    if (expand && tableBodyRef.current) {
-      const rows = Array.from(tableBodyRef.current.children) as HTMLTableRowElement[]
-
-      if (rows.length > 0) {
-        const maxHeight = Math.max(...rows.map(row => row.offsetHeight))
-        setUniformRowHeight(maxHeight)
-      }
-    } else {
-      setUniformRowHeight(null)
-    }
-  }, [expand, data])
-  // console.log({ activeListItemCount })
   return (
     <div className="w-full flex h-full flex-col gap-3">
-      {!noHeader && (
-        <div className="">
-          <div className="pt-2 pb-0 pr-2 pl-2">
-            <div
-              className={cn(
-                'flex justify-between items-center gap-2 overflow-hidden transition-transform duration-300',
-                {
-                  hidden: isStreaming,
-                }
-              )}
-            >
-              <div className="flex gap-2 shrink-0 min-h-[28px] items-center">
-                {!rowDisabled && (
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    className="h-7 hover:bg-gray-300 gap-0.5 "
-                    onClick={handleDeleteSelected}
-                  >
-                    Delete <Trash className="size-4 ml-1" />
-                  </Button>
-                )}
-                {!rowDisabled && (
-                  <AddToListDialog
-                    initialSelected={selectedRows.map(item => ({
-                      NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
-                      ITEM_ID: (item as any)?.ITEM_ID,
-                      LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
-                    }))}
-                    onConfirm={() => setRowSelection([])}
-                  >
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      disabled={rowDisabled}
-                      className="h-7 hover:bg-gray-300"
-                    >
-                      Add to list <ListChecks />
-                    </Button>
-                  </AddToListDialog>
-                )}
-              </div>
-              <div className="flex gap-2 items-center pr-0">
-                <div className="hidden sm:flex gap-2">
-                  <ToggleGroup
-                    type="single"
-                    variant="default"
-                    value={expand ? 'expand' : 'collapse'}
-                    onValueChange={value => {
-                      if (value === 'expand') handleExpand()
-                      if (value === 'collapse') handleCollapse()
-                    }}
-                    className="flex border rounded-md"
-                  >
-                    <ToggleGroupItem
-                      value="collapse"
-                      className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
-                      title="Collapse all rows"
-                    >
-                      <TableRowsIcon rows={3} size={20} />
-                    </ToggleGroupItem>
-
-                    <ToggleGroupItem
-                      value="expand"
-                      className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
-                      title="Expand all rows"
-                    >
-                      <TableRowsIcon rows={2} size={20} />
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
-                {!rowDisabled && (
-                  <CreateNewListDialog
-                    initialSelected={selectedRows.map(item => ({
-                      NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
-                      ITEM_ID: (item as any)?.ITEM_ID,
-                      LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
-                    }))}
-                    onConfirm={() => setRowSelection([])}
-                  >
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      disabled={rowDisabled}
-                      className="h-7 hover:bg-gray-300 gap-1"
-
-                      // onClick={handleDeleteSelected}
-                    >
-                      Create List <Plus />
-                    </Button>
-                  </CreateNewListDialog>
-                )}
+      <div className="">
+        <div className="pt-2 pb-0 pr-2 pl-2">
+          <div
+            className={cn(
+              'flex justify-between items-center gap-2 overflow-hidden transition-transform duration-300'
+            )}
+          >
+            <div className="flex gap-2 shrink-0 min-h-[28px] items-center">
+              {!rowDisabled && (
                 <Button
                   variant="secondary"
                   size="xs"
-                  className="h-7 py-1 text-xs hover:bg-gray-300"
-                  onClick={() => handleExport('excel')}
-                  disabled={isStreaming}
+                  className="h-7 hover:bg-gray-300 gap-0.5 "
+                  onClick={handleDeleteSelected}
                 >
-                  <span className="hidden sm:block">Download</span> <Download className="size-4 " />
+                  Delete <Trash className="size-4 ml-1" />
                 </Button>
+              )}
+              {!rowDisabled && (
+                <AddToListDialog
+                  initialSelected={selectedRows.map(item => ({
+                    NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
+                    ITEM_ID: (item as any)?.ITEM_ID,
+                    LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
+                  }))}
+                  onConfirm={() => setRowSelection([])}
+                >
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    disabled={rowDisabled}
+                    className="h-7 hover:bg-gray-300"
+                  >
+                    Add to list <ListChecks />
+                  </Button>
+                </AddToListDialog>
+              )}
+            </div>
+            <div className="flex gap-2 items-center pr-0">
+              <div className="hidden sm:flex gap-2">
+                <ToggleGroup
+                  type="single"
+                  variant="default"
+                  value={rowHeight || 'short'}
+                  onValueChange={value => {
+                    setRowHeight(value as RowHeightValue)
+                  }}
+                  className="flex border rounded-md"
+                >
+                  <ToggleGroupItem
+                    value="short"
+                    className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
+                    title="Collapse all rows"
+                  >
+                    <TableRowsIcon rows={3} size={20} />
+                  </ToggleGroupItem>
+
+                  <ToggleGroupItem
+                    value="extra-tall"
+                    className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
+                    title="Expand all rows"
+                  >
+                    <TableRowsIcon rows={2} size={20} />
+                  </ToggleGroupItem>
+                </ToggleGroup>
               </div>
+              {!rowDisabled && (
+                <CreateNewListDialog
+                  initialSelected={selectedRows.map(item => ({
+                    NAME: (item as any)?.NAME || (item as any)?.TARGET_NAME,
+                    ITEM_ID: (item as any)?.ITEM_ID,
+                    LOGO: (item as any).LOGO || (item as any)?.PROFILE_PIC_URL || '',
+                  }))}
+                  onConfirm={() => setRowSelection([])}
+                >
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    disabled={rowDisabled}
+                    className="h-7 hover:bg-gray-300 gap-1"
+
+                    // onClick={handleDeleteSelected}
+                  >
+                    Create List <Plus />
+                  </Button>
+                </CreateNewListDialog>
+              )}
+              <Button
+                variant="secondary"
+                size="xs"
+                className="h-7 py-1 text-xs hover:bg-gray-300"
+                onClick={() => handleExport('excel')}
+                disabled={isStreaming}
+              >
+                <span className="hidden sm:block">Download</span> <Download className="size-4 " />
+              </Button>
             </div>
           </div>
         </div>
-      )}
+      </div>
 
       <div className="flex flex-col w-full bg-white border overflow-x-scroll" ref={tableRef}>
         <Table
@@ -489,7 +454,7 @@ IChatDataTableProps<T>) => {
                             return (
                               <TableCell
                                 key={cell.id}
-                                className="py-2.5 [&[data-pinned][data-last-col]]:border-border data-pinned:bg-background/90 truncate data-pinned:backdrop-blur-xs [&[data-pinned=left][data-last-col=left]]:border-r [&[data-pinned=right][data-last-col=right]]:border-l border-r border-gray-300"
+                                className="py-2.5 align-top [&[data-pinned][data-last-col]]:border-border data-pinned:bg-background/90 truncate data-pinned:backdrop-blur-xs [&[data-pinned=left][data-last-col=left]]:border-r [&[data-pinned=right][data-last-col=right]]:border-l border-r border-gray-300"
                                 style={{ ...getPinningStyles(column) }}
                                 data-pinned={isPinned || undefined}
                                 data-last-col={

@@ -52,7 +52,7 @@ export function DynamicHeader<TData, TValue>({
           {iconFor(iconKey, 'size-4 shrink-0 ')}
           <span>{label}</span>
         </div>
-        {filterable && (
+        {/* {filterable && (
           <div className="inline-flex items-center gap-1">
             <Filter className="h-3.5 w-3.5 text-muted-foreground" />
             <input
@@ -62,7 +62,7 @@ export function DynamicHeader<TData, TValue>({
               onChange={e => column.setFilterValue(e.target.value)}
             />
           </div>
-        )}
+        )} */}
       </div>
     )
   }
@@ -85,7 +85,7 @@ export function DynamicHeader<TData, TValue>({
           )}
         </div>
       </div>
-      {filterable && (
+      {/* {filterable && (
         <div className="inline-flex items-center gap-1 absolute top-0 right-0">
           <Filter className="h-3.5 w-3.5 text-muted-foreground" />
           <input
@@ -95,7 +95,7 @@ export function DynamicHeader<TData, TValue>({
             onChange={e => column.setFilterValue(e.target.value)}
           />
         </div>
-      )}
+      )} */}
     </div>
   )
 }
