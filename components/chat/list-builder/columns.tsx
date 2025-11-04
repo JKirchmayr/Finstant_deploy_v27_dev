@@ -5,8 +5,10 @@ import { ColumnDef } from '@tanstack/react-table'
 import { useChatStore } from '@/store/chatStore'
 import Link from 'next/link'
 import { Checkbox } from '@/components/ui/checkbox'
-import { DynamicHeader } from '@/components/table/DynamicHeader'
 import { format } from 'date-fns'
+import { DynamicHeader } from './DynamicHeader'
+import { Button } from '@/components/ui/button'
+import { Plus } from 'lucide-react'
 
 const PulseLoading = () => {
   return (
@@ -81,6 +83,8 @@ export const generateColumns = (
   const schemaColumns = Array.isArray(activeList?.columns) ? (activeList.columns as any[]) : []
 
   // icon mapping now handled inside DynamicHeader
+
+  console.log({ schemaColumns })
 
   const sorted = [...schemaColumns].sort(
     (a, b) => (a?.column_position || 0) - (b?.column_position || 0)
@@ -192,5 +196,19 @@ export const generateColumns = (
     }
   })
 
-  return [...columns, ...dynamicCols]
+  const addColumns: ColumnDef<any>[] = [
+    {
+      id: 'addColumn',
+      header: () => (
+        <Button variant="ghost" size="icon" className="w-full h-7 text-center">
+          <Plus />
+        </Button>
+      ),
+      cell: () => <p className="w-full text-center"></p>,
+      size: 90,
+      maxSize: 90,
+    },
+  ]
+
+  return [...columns, ...dynamicCols, ...addColumns]
 }

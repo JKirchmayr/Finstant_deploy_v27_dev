@@ -8,6 +8,7 @@ import { PanelLeftCloseIcon, PanelLeftOpenIcon, Table2Icon } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { useChatStore } from '@/store/chatStore'
+import MatrixDataTable from './MatrixDataTable'
 
 export default function ListBuilder() {
   const { isStreaming, isCopilotOpen, setIsCopilotOpen, activeListData, activeList } =

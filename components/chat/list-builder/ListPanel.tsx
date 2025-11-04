@@ -8,6 +8,7 @@ import { AddColumnProvider } from '@/context/newColumn'
 import ChatDataTable from './ChatDataTable'
 import { generateColumns } from './columns' // UPDATE: Only import generateColumns
 import { useIsMobile } from '@/hooks/use-mobile'
+import MatrixDataTable from './MatrixDataTable'
 
 interface ListBuilderProps {
   listData: any[]
@@ -30,7 +31,7 @@ export default function ListPanel({ listData, title, type }: ListBuilderProps) {
   return (
     <div className="flex-1 overflow-auto pt-3 pb-0 pl-0 pr-0">
       <AddColumnProvider>
-        <ChatDataTable
+        <MatrixDataTable
           data={listData}
           columns={columns()}
           isLoading={(isStreaming && listData.length === 0) || (activeList?.isLoading ?? false)}

@@ -70,6 +70,8 @@ type ChatStore = {
   setIsReading: (isReading: boolean) => void
   activeTab: TabType
   setActiveTab: (activeTab: TabType) => void
+  isAddColumnSheetOpen: boolean
+  setIsAddColumnSheetOpen: (isAddColumnSheetOpen: boolean) => void
 }
 
 export const useChatStore = create<ChatStore>()(
@@ -92,6 +94,8 @@ export const useChatStore = create<ChatStore>()(
       isCopilotOpen: true,
       isReading: false,
       activeTab: 'Companies',
+      isAddColumnSheetOpen: false,
+      setIsAddColumnSheetOpen: isAddColumnSheetOpen => set({ isAddColumnSheetOpen }),
       setActiveTab: activeTab => set({ activeTab }),
       setMessages: messages => set({ messages }),
       setActiveListItemCount: count => set({ activeListItemCount: count }),

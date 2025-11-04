@@ -12,14 +12,6 @@ import {
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 
 interface DynamicHeaderProps<TData, TValue> extends React.HTMLAttributes<HTMLDivElement> {
   column: Column<TData, TValue>
@@ -76,22 +68,25 @@ export function DynamicHeader<TData, TValue>({
   }
 
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
+    <div className={cn('flex flex-col gap-1 relative', className)}>
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1 data-[state=open]:bg-accent  h-8">
+        <div
+          className="flex items-center gap-1 data-[state=open]:bg-accent h-8"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
           {iconFor(iconKey)}
           <span className="ml-1">{label}</span>
           {column.getIsSorted() === 'desc' ? (
-            <ArrowDown className="ml-1 size-4 shrink-0  " />
+            <ArrowDown className=" size-4 shrink-0 text-muted-foreground/50 hover:text-muted-foreground hover:cursor-pointer" />
           ) : column.getIsSorted() === 'asc' ? (
-            <ArrowUp className="ml-1 size-4 shrink-0 " />
+            <ArrowUp className=" size-4 shrink-0 text-muted-foreground/50 hover:text-muted-foreground hover:cursor-pointer" />
           ) : (
-            <ChevronsUpDown className="ml-1 size-4 shrink-0 " />
+            <ChevronsUpDown className=" size-4 shrink-0 text-muted-foreground/50 hover:text-muted-foreground hover:cursor-pointer" />
           )}
         </div>
       </div>
       {filterable && (
-        <div className="inline-flex items-center gap-1">
+        <div className="inline-flex items-center gap-1 absolute top-0 right-0">
           <Filter className="h-3.5 w-3.5 text-muted-foreground" />
           <input
             className="h-7 w-full rounded border px-2 text-xs"
