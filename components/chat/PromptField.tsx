@@ -50,11 +50,11 @@ export const PromptField = ({
         className="focus-within:border-gray-300 bg-background border-gray-300 relative rounded-xl border transition-shadow"
       >
         <div className="px-3 pt-1">
-          <div className=" grid grid-cols-2 py-2 w-full rounded-md gap-2">
+          <div className="grid grid-cols-2 p-1 w-full rounded-md gap-2 bg-accent/60">
             <button
               type="button"
               className={cn(' h-7 rounded-md cursor-pointer hover:border border-border', {
-                'shadow-[0px_0px_10px_2px_#cbd5e0] hover:bg-muted': activeTab === 'Companies',
+                'shadow-[0px_0px_5px_2px_#cbd5e0] hover:bg-muted': activeTab === 'Companies',
               })}
               onClick={() => setActiveTab('Companies')}
             >
@@ -63,7 +63,7 @@ export const PromptField = ({
             <button
               type="button"
               className={cn(' h-7 rounded-md cursor-pointer hover:border border-border', {
-                'shadow-[0px_0px_10px_2px_#cbd5e0] hover:bg-muted': activeTab === 'Investors',
+                'shadow-[0px_0px_5px_2px_#cbd5e0] hover:bg-muted': activeTab === 'Investors',
               })}
               onClick={() => setActiveTab('Investors')}
             >

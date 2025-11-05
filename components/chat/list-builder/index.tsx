@@ -12,8 +12,7 @@ import MatrixDataTable from './MatrixDataTable'
 import { AddColumnSheet } from './AddColumnSheet'
 
 export default function ListBuilder() {
-  const { isStreaming, isCopilotOpen, setIsCopilotOpen, activeListData, activeList } =
-    useChatStore()
+  const { isCopilotOpen, setIsCopilotOpen, activeListData, activeList } = useChatStore()
   const toggleChatPanel = () => {
     setIsCopilotOpen(!isCopilotOpen)
   }
@@ -38,7 +37,7 @@ export default function ListBuilder() {
               size="icon"
               className="rounded-none flex justify-center items-center [&_svg]:mx-auto border border-border border-t-0 border-l-0"
               onClick={toggleChatPanel}
-              disabled={isStreaming}
+              // disabled={isStreaming}
             >
               {isCopilotOpen ? (
                 <PanelLeftCloseIcon className="stroke-[1.8px]" />

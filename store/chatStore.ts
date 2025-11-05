@@ -70,128 +70,117 @@ type ChatStore = {
   setIsReading: (isReading: boolean) => void
   activeTab: TabType
   setActiveTab: (activeTab: TabType) => void
-  isAddColumnSheetOpen: boolean
-  setIsAddColumnSheetOpen: (isAddColumnSheetOpen: boolean) => void
 }
 
-export const useChatStore = create<ChatStore>()(
-  persist(
-    (set, get) => ({
-      messages: [],
-      isSearching: 'idle',
-      isStreaming: false,
-      listProfileData: null,
+export const useChatStore = create<ChatStore>()((set, get) => ({
+  messages: [],
+  isSearching: 'idle',
+  isStreaming: false,
+  listProfileData: null,
+  isCompanyPopupOpen: false,
+  popupCompany: null,
+  activeList: {
+    title: '',
+    type: 'company',
+    columns: [],
+    isLoading: false,
+  },
+  activeListData: [],
+  activeListItemCount: 0,
+  isCopilotOpen: true,
+  isReading: false,
+  activeTab: 'Companies',
+  setActiveTab: activeTab => set({ activeTab }),
+  setMessages: messages => set({ messages }),
+  setActiveListItemCount: count => set({ activeListItemCount: count }),
+  setIsReading: isReading => set({ isReading }),
+  setIsCopilotOpen: isCopilotOpen => set({ isCopilotOpen }),
+  openListItemPopup: company =>
+    set({
+      popupCompany: company,
+      isCompanyPopupOpen: true,
+    }),
+  closeCompanyPopup: () =>
+    set({
       isCompanyPopupOpen: false,
       popupCompany: null,
-      activeList: {
-        title: '',
-        type: 'company',
-        columns: [],
-        isLoading: false,
-      },
+    }),
+  setListProfileData: data => set({ listProfileData: data }),
+  setActiveList: (title, type, columns, isLoading = false) =>
+    set({ activeList: { title, type, columns, isLoading } }),
+  clearActiveList: () =>
+    set({
+      activeList: { title: '', type: 'company', columns: [], isLoading: false },
       activeListData: [],
       activeListItemCount: 0,
-      isCopilotOpen: true,
-      isReading: false,
-      activeTab: 'Companies',
-      isAddColumnSheetOpen: false,
-      setIsAddColumnSheetOpen: isAddColumnSheetOpen => set({ isAddColumnSheetOpen }),
-      setActiveTab: activeTab => set({ activeTab }),
-      setMessages: messages => set({ messages }),
-      setActiveListItemCount: count => set({ activeListItemCount: count }),
-      setIsReading: isReading => set({ isReading }),
-      setIsCopilotOpen: isCopilotOpen => set({ isCopilotOpen }),
-      openListItemPopup: company =>
-        set({
-          popupCompany: company,
-          isCompanyPopupOpen: true,
-        }),
-      closeCompanyPopup: () =>
-        set({
-          isCompanyPopupOpen: false,
-          popupCompany: null,
-        }),
-      setListProfileData: data => set({ listProfileData: data }),
-      setActiveList: (title, type, columns, isLoading = false) =>
-        set({ activeList: { title, type, columns, isLoading } }),
-      clearActiveList: () =>
-        set({
-          activeList: { title: '', type: 'company', columns: [], isLoading: false },
-          activeListData: [],
-          activeListItemCount: 0,
-          activeListMessageId: null,
-        }),
-      isListProfileOpen: false,
-      setIsListProfileOpen: isListProfileOpen => set({ isListProfileOpen }),
-      setActiveListData: data => set({ activeListData: data }),
-      setIsStreaming: isStreaming => set({ isStreaming }),
-
-      setIsSearching: isSearching => set({ isSearching }),
-      input: '',
-      setInput: input => set({ input }),
-
-      append: ({ id = uuidv4(), role, content, data, createdAt = new Date() }) =>
-        set(state => ({
-          messages: [...state.messages, { id, role, content, createdAt, data }],
-        })),
-      updateMessage: (id, content, sources) =>
-        set(state => ({
-          messages: state.messages.map(message =>
-            message.id === id ? { ...message, content, sources } : message
-          ),
-        })),
-      updateListData: (id, list, columns) =>
-        set(state => ({
-          messages: state.messages.map(message =>
-            message.id === id ? { ...message, data: { ...message.data, list, columns } } : message
-          ),
-        })),
-      clearMessages: () => set({ messages: [] }),
-      get inlineCards() {
-        return get().messages.filter(message => message.role === 'inline_card')
-      },
       activeListMessageId: null,
-      openListPanel: (id, title, data, itemCount, type, columns, isLoading = false) =>
-        set({
-          activeListMessageId: id,
-          activeList: { title, type, columns, isLoading: isLoading || false },
-          activeListData: data,
-          activeListItemCount: itemCount,
-          isCompanyPopupOpen: false,
-        }),
-      streamListData: data => set({ activeListData: data }),
-      closeListPanel: () =>
-        set({
-          isCompanyPopupOpen: false,
-          activeListData: [],
-          activeList: { title: '', type: 'company', columns: [], isLoading: false },
-          activeListItemCount: 0,
-          activeListMessageId: null,
-        }),
-      deleteRows: rowsIdsToDelete =>
-        set(state => {
-          const idsToDelete = new Set(rowsIdsToDelete)
-          const updatedActiveList = state.activeListData.filter(
-            (row: any) => !idsToDelete.has(row?.item_id || row?.ITEM_ID)
-          )
-          const updatedMessages = state.messages.map(message => {
-            if (message.id === state.activeListMessageId) {
-              const updatedInternalList = message.data.list.filter(
-                (item: any) => !idsToDelete.has(item.item_id || item.ITEM_ID)
-              )
-              return { ...message, data: { ...message.data, list: updatedInternalList } }
-            }
-            return message
-          })
-
-          return {
-            activeListData: updatedActiveList,
-            messages: updatedMessages,
-          }
-        }),
     }),
-    {
-      name: 'chat-store',
-    }
-  )
-)
+  isListProfileOpen: false,
+  setIsListProfileOpen: isListProfileOpen => set({ isListProfileOpen }),
+  setActiveListData: data => set({ activeListData: data }),
+  setIsStreaming: isStreaming => set({ isStreaming }),
+
+  setIsSearching: isSearching => set({ isSearching }),
+  input: '',
+  setInput: input => set({ input }),
+
+  append: ({ id = uuidv4(), role, content, data, createdAt = new Date() }) =>
+    set(state => ({
+      messages: [...state.messages, { id, role, content, createdAt, data }],
+    })),
+  updateMessage: (id, content, sources) =>
+    set(state => ({
+      messages: state.messages.map(message =>
+        message.id === id ? { ...message, content, sources } : message
+      ),
+    })),
+  updateListData: (id, list, columns) =>
+    set(state => ({
+      messages: state.messages.map(message =>
+        message.id === id ? { ...message, data: { ...message.data, list, columns } } : message
+      ),
+    })),
+  clearMessages: () => set({ messages: [] }),
+  get inlineCards() {
+    return get().messages.filter(message => message.role === 'inline_card')
+  },
+  activeListMessageId: null,
+  openListPanel: (id, title, data, itemCount, type, columns, isLoading = false) =>
+    set({
+      activeListMessageId: id,
+      activeList: { title, type, columns, isLoading: isLoading || false },
+      activeListData: data,
+      activeListItemCount: itemCount,
+      isCompanyPopupOpen: false,
+    }),
+  streamListData: data => set({ activeListData: data }),
+  closeListPanel: () =>
+    set({
+      isCompanyPopupOpen: false,
+      activeListData: [],
+      activeList: { title: '', type: 'company', columns: [], isLoading: false },
+      activeListItemCount: 0,
+      activeListMessageId: null,
+    }),
+  deleteRows: rowsIdsToDelete =>
+    set(state => {
+      const idsToDelete = new Set(rowsIdsToDelete)
+      const updatedActiveList = state.activeListData.filter(
+        (row: any) => !idsToDelete.has(row?.item_id || row?.ITEM_ID)
+      )
+      const updatedMessages = state.messages.map(message => {
+        if (message.id === state.activeListMessageId) {
+          const updatedInternalList = message.data.list.filter(
+            (item: any) => !idsToDelete.has(item.item_id || item.ITEM_ID)
+          )
+          return { ...message, data: { ...message.data, list: updatedInternalList } }
+        }
+        return message
+      })
+
+      return {
+        activeListData: updatedActiveList,
+        messages: updatedMessages,
+      }
+    }),
+}))

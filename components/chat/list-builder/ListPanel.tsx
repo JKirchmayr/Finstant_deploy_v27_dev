@@ -19,8 +19,6 @@ interface ListBuilderProps {
 export default function ListPanel({ listData, title, type }: ListBuilderProps) {
   const [rowHeight, setRowHeight] = useState<RowHeightValue>('short')
   const { isStreaming, activeList } = useChatStore()
-  // console.log(listData)
-  // console.log(activeList.isLoading)
   const columns = () => generateColumns(type, rowHeight, isStreaming, activeList.columns)
 
   const defaultPinnedColumns = useMemo(() => {
@@ -41,17 +39,19 @@ export default function ListPanel({ listData, title, type }: ListBuilderProps) {
     }
     for (const col of activeList.columns) {
       // TanStack: false => hidden, true/undefined => visible
-      if (col && col.key) {
+      if (col && col.column_id) {
         if (col.default_visible === false) {
-          visibility[col.key] = false
+          visibility[col.column_id] = false
         } else {
           // leave as true/undefined to keep visible; setting true explicitly is fine
-          visibility[col.key] = true
+          visibility[col.column_id] = true
         }
       }
     }
     return visibility
   }, [activeList.columns])
+
+  // console.log({ initialColumnVisibility })
 
   return (
     <div className="flex-1 overflow-auto pt-3 pb-0 pl-0 pr-0">

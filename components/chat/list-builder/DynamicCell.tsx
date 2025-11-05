@@ -34,10 +34,11 @@ const ensureProtocol = (url?: string) => {
   return u.startsWith('http') ? u : `https://${u}`
 }
 
-export function DynamicCell({ cell, rowHeight, className }: DynamicCellProps) {
+export function DynamicCell({ cell, rowHeight, className, ...rest }: DynamicCellProps) {
   if (!cell || cell.value === null || cell.value === undefined || cell.value === '') {
     return <span className={cn('text-muted-foreground', className)}>-</span>
   }
+  console.log({ rest })
 
   const cellType = (cell.type || '').toLowerCase()
   const value = cell.value
@@ -90,6 +91,7 @@ export function DynamicCell({ cell, rowHeight, className }: DynamicCellProps) {
   // String type with logo (typically NAME column)
   if (cell.logo && cellType === 'string') {
     const lineCount = getLineCount(rowHeight)
+
     return (
       <div className={cn('flex items-center gap-2', className)}>
         {cell.logo && (
@@ -104,21 +106,18 @@ export function DynamicCell({ cell, rowHeight, className }: DynamicCellProps) {
                 // Hide image on error
                 e.currentTarget.style.display = 'none'
               }}
+              unoptimized
             />
           </div>
         )}
         <span
           className="whitespace-pre-line align-top flex-1"
-          style={
-            rowHeight === 'extra-tall'
-              ? undefined
-              : {
-                  WebkitLineClamp: lineCount,
-                  WebkitBoxOrient: 'vertical',
-                  display: '-webkit-box',
-                  overflow: 'hidden',
-                }
-          }
+          style={{
+            WebkitLineClamp: lineCount,
+            WebkitBoxOrient: 'vertical',
+            display: '-webkit-box',
+            overflow: 'hidden',
+          }}
         >
           {value}
         </span>
@@ -135,20 +134,16 @@ export function DynamicCell({ cell, rowHeight, className }: DynamicCellProps) {
           <div className={cn('flex items-start gap-2 group', className)}>
             <span
               className="whitespace-pre-line align-top flex-1"
-              style={
-                rowHeight === 'extra-tall'
-                  ? undefined
-                  : {
-                      WebkitLineClamp: lineCount,
-                      WebkitBoxOrient: 'vertical',
-                      display: '-webkit-box',
-                      overflow: 'hidden',
-                    }
-              }
+              style={{
+                WebkitLineClamp: lineCount,
+                WebkitBoxOrient: 'vertical',
+                display: '-webkit-box',
+                overflow: 'hidden',
+              }}
             >
               {value}
             </span>
-            <Info className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <Info className="size-3 shrink-0 mt-1 text-muted-foreground group-hover:text-foreground transition-colors" />
           </div>
         </TooltipTrigger>
         <TooltipContent side="left" className="max-w-sm">
@@ -186,16 +181,12 @@ export function DynamicCell({ cell, rowHeight, className }: DynamicCellProps) {
   return (
     <span
       className={cn('whitespace-pre-line align-top block', className)}
-      style={
-        rowHeight === 'extra-tall'
-          ? undefined
-          : {
-              WebkitLineClamp: lineCount,
-              WebkitBoxOrient: 'vertical',
-              display: '-webkit-box',
-              overflow: 'hidden',
-            }
-      }
+      style={{
+        WebkitLineClamp: lineCount,
+        WebkitBoxOrient: 'vertical',
+        display: '-webkit-box',
+        overflow: 'hidden',
+      }}
     >
       {value}
     </span>

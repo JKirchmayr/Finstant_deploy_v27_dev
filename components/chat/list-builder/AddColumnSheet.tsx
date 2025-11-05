@@ -17,12 +17,13 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useChatStore } from '@/store/chatStore'
 import { useEffect, useMemo, useState } from 'react'
 import { SchemaColumnType } from '../chat.types'
+import { useTableMatrix } from '../TableMatrixContext'
 
 const dataTypes = ['text', 'number', 'date', 'link']
 
 export function AddColumnSheet() {
   const { activeList, setActiveList, activeListMessageId, messages, setMessages } = useChatStore()
-  const { isAddColumnSheetOpen, setIsAddColumnSheetOpen } = useChatStore()
+  const { setIsAddColumnSheetOpen, isAddColumnSheetOpen } = useTableMatrix()
   const [selectedTab, setSelectedTab] = useState<'available-fields' | 'data-discovery'>(
     'available-fields'
   )

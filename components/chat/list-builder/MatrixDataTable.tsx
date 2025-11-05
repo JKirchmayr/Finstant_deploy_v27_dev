@@ -317,13 +317,14 @@ const MatrixDataTable = <T extends any>({
                   variant="default"
                   value={rowHeight || 'short'}
                   onValueChange={value => {
+                    if (!value) return
                     setRowHeight(value as RowHeightValue)
                   }}
                   className="flex border rounded-md"
                 >
                   <ToggleGroupItem
                     value="short"
-                    className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
+                    className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer bg-accent data-[state=on]:bg-background"
                     title="Collapse all rows"
                   >
                     <TableRowsIcon rows={3} size={20} />
@@ -331,7 +332,7 @@ const MatrixDataTable = <T extends any>({
 
                   <ToggleGroupItem
                     value="extra-tall"
-                    className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer"
+                    className="flex items-center gap-2 px-2 py-1 h-7 cursor-pointer bg-accent data-[state=on]:bg-background"
                     title="Expand all rows"
                   >
                     <TableRowsIcon rows={2} size={20} />
@@ -373,7 +374,10 @@ const MatrixDataTable = <T extends any>({
         </div>
       </div>
 
-      <div className="flex flex-col w-full bg-white border overflow-x-auto" ref={tableRef}>
+      <div
+        className="flex flex-col w-full bg-white border border-l-0 overflow-x-auto"
+        ref={tableRef}
+      >
         <Table
           className="w-auto bg-background [&_td]:border-border table-fixed border-separate border-spacing-0 [&_tfoot_td]:border-t [&_tr]:border-none [&_tr:not(:last-child)_td]:border-b [&_thead]:border-b-0 [&_th]:px-4 [&_td]:pl-4 [&_th:has([role=checkbox])]:pr-0 [&_td:first-child]:!px-4 [&_th:first-child]:!px-4"
           style={{ width: table.getTotalSize() }}

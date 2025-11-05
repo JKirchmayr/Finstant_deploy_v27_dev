@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { SchemaColumnType } from '../chat.types'
 import { RowHeightValue } from '@/types/data-grid'
+import { useTableMatrix } from '../TableMatrixContext'
 
 const PulseLoading = () => {
   return (
@@ -74,7 +75,7 @@ export const generateColumns = (
     },
   ]
 
-  const { setIsAddColumnSheetOpen } = useChatStore()
+  const { setIsAddColumnSheetOpen } = useTableMatrix()
   const schemaColumns = Array.isArray(schemaColumnsInput) ? (schemaColumnsInput as any[]) : []
 
   // icon mapping now handled inside DynamicHeader
@@ -89,7 +90,7 @@ export const generateColumns = (
     const label = schema?.column_name || toTitle(key)
     const dataType = (schema?.data_type || '').toString().toLowerCase()
     const meta = schema?.metadata || {}
-    console.log({ key })
+
     if (!key || !columnId) {
       return {
         id: `col_${Math.random().toString(36).slice(2)}`,
@@ -111,13 +112,11 @@ export const generateColumns = (
         />
       ),
       cell: ({ row }) => {
-        // Access cell data from the nested cells structure using column_id
-        console.log({ row })
         const cellData = row?.original?.cells?.[columnId] || null
-        return <DynamicCell cell={cellData} rowHeight={rowHeight} />
+        return <DynamicCell cell={cellData} rowHeight={rowHeight} {...row.original} />
       },
-      size: dataType === 'date' || dataType === 'datetime' ? 120 : undefined,
-      maxSize: dataType === 'date' || dataType === 'datetime' ? 140 : undefined,
+      size: key === 'DESCRIPTION' ? 300 : undefined,
+      // maxSize: key ==='DESCRIPTION' ? 140 : undefined,
     }
   })
 

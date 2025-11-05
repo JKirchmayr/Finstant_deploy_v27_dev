@@ -25,8 +25,8 @@ export const InlineListCard = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className={`relative flex w-full items-center gap-1 p-2 bg-gray-200 overflow-hidden rounded-lg ${
-        !isStreaming ? 'cursor-pointer hover:bg-gray-200' : 'cursor-default'
+      className={`relative flex w-full items-center gap-1 p-2 bg-accent overflow-hidden rounded-lg ${
+        !isStreaming ? 'cursor-pointer hover:bg-accent/80' : 'cursor-default'
       } transition-colors`}
       role="button"
       tabIndex={isStreaming ? -1 : 0}
