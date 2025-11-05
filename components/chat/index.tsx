@@ -58,13 +58,13 @@ const Chat = ({
   const queryClient = useQueryClient()
   const { mutate: stopExa, isPending } = useStopWebset()
 
-  console.log({ initialMessages })
-  useEffect(() => {
-    if (!isNewSession && initialMessages.length > 0) {
-      setMessages(initialMessages)
-      scrollToBottom()
-    }
-  }, [isNewSession && initialMessages])
+  // console.log({ initialMessages })
+  // useEffect(() => {
+  //   if (!isNewSession && initialMessages.length > 0) {
+  //     setMessages(initialMessages)
+  //     scrollToBottom()
+  //   }
+  // }, [isNewSession && initialMessages])
 
   const pathname = usePathname()
   const isCopilot = pathname === '/copilot'
@@ -293,64 +293,76 @@ const Chat = ({
             }
           }
 
-          // if (eventType === 'list_row') {
-          //   const rowPayload = data || {}
+          if (eventType === 'list_row') {
+            const rowPayload = data || {}
 
-          //   console.log({ rowPayload })
-          //   const websetItemId = rowPayload?.webset_item_id
-          //   const rowId = rowPayload?.row_id || websetItemId
-          //   const rowPosition = rowPayload?.row_position
-          //   const cells = rowPayload?.cells || {}
+            console.log({ rowPayload })
 
-          //   if (!rowId || !cells) continue
+            const websetItemId = rowPayload?.webset_item_id
 
-          //   const flatRow: Record<string, any> = {
-          //     ITEM_ID: rowId,
-          //     ROW_POSITION: rowPosition,
-          //     WEBSET_ITEM_ID: websetItemId,
-          //   }
-
-          //   for (const cellKey of Object.keys(cells)) {
-          //     const cell = cells[cellKey]
-          //     if (!cell || typeof cell !== 'object') continue
-          //     const k = cell.key || cellKey
-          //     if (k) {
-          //       flatRow[k] = cell.value
-          //       if (k === 'NAME' && cell.logo) {
-          //         flatRow.LOGO = cell.logo
-          //       }
-          //     }
-          //   }
-
-          //   const mapKey = String(rowId).toLowerCase()
-          //   const currentEntity = listMap.get(mapKey) || {}
-          //   listMap.set(mapKey, { ...currentEntity, ...flatRow })
-          //   streamListData(Array.from(listMap.values()))
-          // }
-
-          if (
-            eventType === 'ENTITY_PROPERTIES' ||
-            eventType === 'ENTITY_EVALUATIONS' ||
-            eventType === 'ENTITY_ENRICHMENTS'
-          ) {
-            const rawData = data || {}
-            const itemId = rawData.ITEM_ID
-
-            if (rawData?.WEBSET_ID && !websetId) {
-              setWebsetId(rawData?.WEBSET_ID)
-            }
-
-            if (itemId) {
-              const mapKey = itemId.toLowerCase()
+            if (websetItemId) {
+              const mapKey = websetItemId.toLowerCase()
               const currentEntity = listMap.get(mapKey) || {}
               listMap.set(mapKey, {
                 ...currentEntity,
-                ...rawData,
+                ...rowPayload,
               })
 
               streamListData(Array.from(listMap.values()))
             }
+            // const rowId = rowPayload?.row_id || websetItemId
+            // const rowPosition = rowPayload?.row_position
+            // const cells = rowPayload?.cells || {}
+
+            // if (!rowId || !cells) continue
+
+            // const flatRow: Record<string, any> = {
+            //   ITEM_ID: rowId,
+            //   ROW_POSITION: rowPosition,
+            //   WEBSET_ITEM_ID: websetItemId,
+            // }
+
+            // for (const cellKey of Object.keys(cells)) {
+            //   const cell = cells[cellKey]
+            //   if (!cell || typeof cell !== 'object') continue
+            //   const k = cell.key || cellKey
+            //   if (k) {
+            //     flatRow[k] = cell.value
+            //     if (k === 'NAME' && cell.logo) {
+            //       flatRow.LOGO = cell.logo
+            //     }
+            //   }
+            // }
+
+            // const mapKey = String(rowId).toLowerCase()
+            // const currentEntity = listMap.get(mapKey) || {}
+            // listMap.set(mapKey, { ...currentEntity, ...flatRow })
+            // streamListData(Array.from(listMap.values()))
           }
+
+          // if (
+          //   eventType === 'ENTITY_PROPERTIES' ||
+          //   eventType === 'ENTITY_EVALUATIONS' ||
+          //   eventType === 'ENTITY_ENRICHMENTS'
+          // ) {
+          //   const rawData = data || {}
+          //   const itemId = rawData.ITEM_ID
+
+          //   if (rawData?.WEBSET_ID && !websetId) {
+          //     setWebsetId(rawData?.WEBSET_ID)
+          //   }
+
+          //   if (itemId) {
+          //     const mapKey = itemId.toLowerCase()
+          //     const currentEntity = listMap.get(mapKey) || {}
+          //     listMap.set(mapKey, {
+          //       ...currentEntity,
+          //       ...rawData,
+          //     })
+
+          //     streamListData(Array.from(listMap.values()))
+          //   }
+          // }
         }
         if (finalEventReceived) {
           break // This will exit the 'while' loop

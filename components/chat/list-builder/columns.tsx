@@ -3,15 +3,13 @@
 import React from 'react'
 import { ColumnDef } from '@tanstack/react-table'
 import { useChatStore } from '@/store/chatStore'
-import Link from 'next/link'
 import { Checkbox } from '@/components/ui/checkbox'
-import { format } from 'date-fns'
 import { DynamicHeader } from './DynamicHeader'
+import { DynamicCell } from './DynamicCell'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { SchemaColumnType } from '../chat.types'
 import { RowHeightValue } from '@/types/data-grid'
-import { getLineCount } from '@/utils/table'
 
 const PulseLoading = () => {
   return (
@@ -31,12 +29,6 @@ const toTitle = (key: string) => {
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .toLowerCase()
     .replace(/\b\w/g, s => s.toUpperCase())
-}
-
-const ensureProtocol = (url?: string) => {
-  if (!url) return undefined
-  const u = url.trim()
-  return u.startsWith('http') ? u : `https://${u}`
 }
 
 export const generateColumns = (
@@ -91,15 +83,14 @@ export const generateColumns = (
     (a, b) => (a?.column_position || 0) - (b?.column_position || 0)
   )
 
-  console.log({ sorted })
-
   const dynamicCols: ColumnDef<any>[] = sorted.map((schema: SchemaColumnType) => {
     const key = (schema?.key || '').toString()
+    const columnId = schema?.column_id || ''
     const label = schema?.column_name || toTitle(key)
     const dataType = (schema?.data_type || '').toString().toLowerCase()
     const meta = schema?.metadata || {}
-
-    if (!key) {
+    console.log({ key })
+    if (!key || !columnId) {
       return {
         id: `col_${Math.random().toString(36).slice(2)}`,
         header: () => <span />,
@@ -107,82 +98,8 @@ export const generateColumns = (
       }
     }
 
-    if (dataType === 'url') {
-      return {
-        accessorKey: key,
-        header: ({ column }) => (
-          <DynamicHeader
-            label={label}
-            iconKey={meta.icon}
-            sortable={!!meta.sortable}
-            filterable={!!meta.filterable}
-            column={column}
-          />
-        ),
-        cell: ({ row }) => {
-          const url = ensureProtocol(row?.original?.[key])
-          return url ? (
-            <Link href={url} target="_blank" className="text-blue-600 hover:underline truncate">
-              {row?.original?.[key]}
-            </Link>
-          ) : (
-            <span className="text-muted-foreground">-</span>
-          )
-        },
-      }
-    }
-
-    if (dataType === 'number') {
-      return {
-        accessorKey: key,
-        header: ({ column }) => (
-          <DynamicHeader
-            label={label}
-            iconKey={meta.icon}
-            sortable={!!meta.sortable}
-            filterable={!!meta.filterable}
-            column={column}
-          />
-        ),
-        cell: ({ row }) => {
-          const val = row?.original?.[key]
-          return (
-            <span className="block h-full whitespace-normal">
-              {typeof val === 'number'
-                ? new Intl.NumberFormat().format(val)
-                : val || <span className="text-muted-foreground">n/a</span>}
-            </span>
-          )
-        },
-      }
-    }
-
-    if (dataType === 'date' || dataType === 'datetime') {
-      return {
-        accessorKey: key,
-        header: ({ column }) => (
-          <DynamicHeader
-            label={label}
-            iconKey={meta.icon}
-            sortable={!!meta.sortable}
-            filterable={!!meta.filterable}
-            column={column}
-          />
-        ),
-        cell: ({ row }) => {
-          const val = row?.original?.[key]
-          return val ? (
-            <span>{format(val, 'DD/MM/YYYY')}</span>
-          ) : (
-            <span className="text-muted-foreground">n/a</span>
-          )
-        },
-        size: 120,
-        maxSize: 140,
-      }
-    }
-
     return {
+      id: columnId,
       accessorKey: key,
       header: ({ column }) => (
         <DynamicHeader
@@ -193,20 +110,14 @@ export const generateColumns = (
           column={column}
         />
       ),
-      cell: ({ row }) => (
-        <span
-          className={` whitespace-pre-line align-top`}
-          style={{
-            WebkitLineClamp: getLineCount(rowHeight),
-            WebkitBoxOrient: 'vertical',
-            display: '-webkit-box',
-            overflow: 'hidden',
-          }}
-        >
-          {row?.original?.[key] || <span className="text-muted-foreground size-full">n/a</span>}
-        </span>
-      ),
-      size: 120,
+      cell: ({ row }) => {
+        // Access cell data from the nested cells structure using column_id
+        console.log({ row })
+        const cellData = row?.original?.cells?.[columnId] || null
+        return <DynamicCell cell={cellData} rowHeight={rowHeight} />
+      },
+      size: dataType === 'date' || dataType === 'datetime' ? 120 : undefined,
+      maxSize: dataType === 'date' || dataType === 'datetime' ? 140 : undefined,
     }
   })
 

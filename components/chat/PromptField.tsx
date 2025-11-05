@@ -49,24 +49,28 @@ export const PromptField = ({
         onSubmit={internalHandleSend}
         className="focus-within:border-gray-300 bg-background border-gray-300 relative rounded-xl border transition-shadow"
       >
-        <ButtonGroup className="px-3 pt-3 grid grid-cols-2 w-full">
-          <Button
-            size="xs"
-            type="button"
-            variant={activeTab === 'Companies' ? 'secondary' : 'outline'}
-            onClick={() => setActiveTab('Companies')}
-          >
-            Companies
-          </Button>
-          <Button
-            size="xs"
-            type="button"
-            variant={activeTab === 'Investors' ? 'secondary' : 'outline'}
-            onClick={() => setActiveTab('Investors')}
-          >
-            Investors
-          </Button>
-        </ButtonGroup>
+        <div className="px-3 pt-1">
+          <div className=" grid grid-cols-2 py-2 w-full rounded-md gap-2">
+            <button
+              type="button"
+              className={cn(' h-7 rounded-md cursor-pointer hover:border border-border', {
+                'shadow-[0px_0px_10px_2px_#cbd5e0] hover:bg-muted': activeTab === 'Companies',
+              })}
+              onClick={() => setActiveTab('Companies')}
+            >
+              Companies
+            </button>
+            <button
+              type="button"
+              className={cn(' h-7 rounded-md cursor-pointer hover:border border-border', {
+                'shadow-[0px_0px_10px_2px_#cbd5e0] hover:bg-muted': activeTab === 'Investors',
+              })}
+              onClick={() => setActiveTab('Investors')}
+            >
+              Investors
+            </button>
+          </div>
+        </div>
         <div className="@container/textarea bg-background relative z-10 grid min-h-[100px] rounded-xl overflow-hidden">
           <TextareaAutosize
             ref={textareaRef}
