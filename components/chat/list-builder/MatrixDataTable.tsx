@@ -21,21 +21,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  Download,
-  ListChecks,
-  Maximize2,
-  Minimize2,
-  MoveVertical,
-  Plus,
-  Trash,
-  X,
-} from 'lucide-react'
+import { Download, ListChecks, Maximize2, Minimize2, Plus, Trash } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 import {
@@ -49,17 +35,17 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import Image from 'next/image'
 import { toast } from 'sonner'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useChatStore } from '@/store/chatStore'
-import { ChevronDoubleLeftIcon, ChevronDoubleRightIcon } from '@heroicons/react/24/outline'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { AddToListDialog, CreateNewListDialog, Item } from './ListDialogs'
+import { AddToListDialog, CreateNewListDialog } from './ListDialogs'
 import { useDeleteSessionListItems } from '@/queries/sessions'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { TableRowsIcon } from '@/components/icons/table-icon'
 import { useAuthStore } from '@/store/authStore'
 import { RowHeightValue } from '@/types/data-grid'
+import { useTableMatrix } from '../TableMatrixContext'
+import { getLineCount, getRowHeightValue } from '@/utils/table'
 
 interface IChatDataTableProps<T extends any> {
   data: T[]
@@ -173,20 +159,7 @@ const MatrixDataTable = <T extends any>({
     }
   }, [])
 
-  const {
-    isStreaming,
-    deleteRows,
-    activeListItemCount,
-    setIsCopilotOpen,
-    isCopilotOpen,
-    closeCompanyPopup,
-    closeListPanel,
-    activeListMessageId,
-  } = useChatStore()
-
-  const toggleChatPanel = () => {
-    setIsCopilotOpen(!isCopilotOpen)
-  }
+  const { isStreaming, deleteRows, activeListItemCount } = useChatStore()
 
   const exportToCSV = (data: any[], filename = 'export.csv') => {
     if (!data.length) return
@@ -469,7 +442,7 @@ const MatrixDataTable = <T extends any>({
                             return (
                               <TableCell
                                 key={cell.id}
-                                className="py-2.5 align-top [&[data-pinned][data-last-col]]:border-border data-pinned:bg-background/90 truncate data-pinned:backdrop-blur-xs [&[data-pinned=left][data-last-col=left]]:border-r [&[data-pinned=right][data-last-col=right]]:border-l border-r border-gray-300"
+                                className="py-2.5 hover:bg-accent align-top [&[data-pinned][data-last-col]]:border-border data-pinned:bg-background/90 truncate data-pinned:backdrop-blur-xs [&[data-pinned=left][data-last-col=left]]:border-r [&[data-pinned=right][data-last-col=right]]:border-l border-r border-gray-300"
                                 style={{ ...getPinningStyles(column) }}
                                 data-pinned={isPinned || undefined}
                                 data-last-col={
@@ -495,11 +468,16 @@ const MatrixDataTable = <T extends any>({
                       }).map((_, i) => (
                         <TableRow key={`filler-${i}`} className="border-b border-gray-300">
                           {[...Array(columns.length)].map((_, j) => (
-                            <TableCell
-                              key={j}
-                              className="py-4 min-h-[73px] border-r border-gray-300"
-                            >
-                              <Skeleton className="w-full h-4 bg-gray-100" />
+                            <TableCell key={j} className="py-4 border-r border-gray-300 align-top">
+                              <Skeleton
+                                className="w-full h-4 bg-accent"
+                                style={{
+                                  height: j < 2 ? '20px' : getRowHeightValue(rowHeight) + 'px',
+                                  WebkitBoxOrient: 'vertical',
+                                  display: '-webkit-box',
+                                  overflow: 'hidden',
+                                }}
+                              />
                             </TableCell>
                           ))}
                         </TableRow>

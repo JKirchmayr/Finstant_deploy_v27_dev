@@ -114,7 +114,7 @@ export function AddColumnSheet() {
   return (
     <Sheet open={isAddColumnSheetOpen} onOpenChange={setIsAddColumnSheetOpen}>
       <SheetContent side="right" hideCloseButton>
-        <SheetHeader className="p-0">
+        <SheetHeader className="px-4 py-2">
           <SheetTitle hidden />
           <ToggleGroup
             type="single"
@@ -123,19 +123,19 @@ export function AddColumnSheet() {
               if (!value) return
               setSelectedTab(value as 'available-fields' | 'data-discovery')
             }}
-            className="w-full grid grid-cols-2 border-b"
-            variant="default"
+            className="w-full grid grid-cols-2 p-1 border-border border bg-accent gap-1"
+            variant="outline"
             size="sm"
           >
             <ToggleGroupItem
               value="available-fields"
-              className="!rounded-none data-[state=on]:bg-muted-foreground/30 cursor-pointer"
+              className="!rounded-md text-[13px] border-border bg-transparent data-[state=on]:shadow-[0px_0px_5px_3px_rgb(0,0,0,0.1)] data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:hover:bg-background cursor-pointer"
             >
               Available Fields
             </ToggleGroupItem>
             <ToggleGroupItem
               value="data-discovery"
-              className="!rounded-none data-[state=on]:bg-muted-foreground/30 cursor-pointer"
+              className="!rounded-md text-[13px] border-border bg-transparent data-[state=on]:shadow-[0px_0px_5px_3px_rgb(0,0,0,0.1)] data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:hover:bg-background cursor-pointer"
             >
               Data Discovery
             </ToggleGroupItem>
@@ -144,18 +144,18 @@ export function AddColumnSheet() {
         <div className="grid flex-1 auto-rows-min gap-2 px-4">
           {selectedTab === 'available-fields' && (
             <>
-              <Label>Add Columns:</Label>
+              <Label className="text-[13px]">Add Columns:</Label>
               <ToggleGroup
                 type="multiple"
-                className="grid grid-cols-1 gap-2"
-                variant="segmented"
+                className="grid grid-cols-2 gap-2"
                 size="sm"
+                variant="default"
               >
                 {availableColumns.map(column => (
                   <ToggleGroupItem
                     value={column.column_id}
                     key={column.column_id}
-                    className="cursor-pointer rounded-sm border-border border"
+                    className="cursor-pointer rounded-sm border  "
                     onClick={() => setColumns([...columns, column])}
                   >
                     {column.column_name}
@@ -171,13 +171,13 @@ export function AddColumnSheet() {
             </>
           )}
           {selectedTab === 'data-discovery' && (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <Label className="text-sm">Select Output Data Type</Label>
+                <Label className="text-[13px]">Select Output Data Type</Label>
                 <ToggleGroup
                   type="single"
                   onValueChange={value => setOutputDataType(value)}
-                  variant="segmented"
+                  variant="default"
                   className="w-full grid-cols-4"
                   size="sm"
                 >
@@ -193,7 +193,7 @@ export function AddColumnSheet() {
                 </ToggleGroup>
               </div>
               <div className="flex flex-col gap-2">
-                <Label className="text-sm">Enter your prompt here:</Label>
+                <Label className="text-[13px]">Enter your prompt here:</Label>
                 <Textarea
                   value={prompt}
                   onChange={e => setPrompt(e.target.value)}
@@ -208,7 +208,11 @@ export function AddColumnSheet() {
           <SheetClose asChild>
             <Button variant="secondary">Close</Button>
           </SheetClose>
-          <Button type="button" onClick={handleSave}>
+          <Button
+            type="button"
+            className="bg-accent text-primary hover:text-background"
+            onClick={handleSave}
+          >
             Save changes
           </Button>
         </SheetFooter>

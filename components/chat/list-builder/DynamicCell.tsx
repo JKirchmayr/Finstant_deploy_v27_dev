@@ -9,9 +9,9 @@ import { getLineCount } from '@/utils/table'
 import { RowHeightValue } from '@/types/data-grid'
 import { ExternalLink, Info } from 'lucide-react'
 import { format } from 'date-fns'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { EntityData } from '../chat.types'
 import { useTableMatrix } from '../TableMatrixContext'
+import { SourceInfoPopover, DescriptionPopover, CardPopover } from './CellPopover'
 
 function transformRowToEntityData(row: any): EntityData {
   const cells = row?.cells || {}
@@ -62,17 +62,17 @@ export function DynamicCell({
   isStreaming,
   ...rest
 }: DynamicCellProps) {
-  const { openEntityPopup, openEmployeePopup } = useTableMatrix()
-  const [imgError, setImgError] = useState(false)
+  const { openEntityPopup } = useTableMatrix()
   const lineCount = getLineCount(rowHeight)
 
   if (!cell || cell.value === null || cell.value === undefined || cell.value === '') {
     return <span className={cn('text-muted-foreground', className)}>-</span>
   }
-  console.log('rest', { rest })
 
   const cellType = (cell.type || '').toLowerCase()
   const value = cell.value
+
+  console.log({ rest })
 
   // URL type cell
   if (cellType === 'url') {
@@ -92,12 +92,30 @@ export function DynamicCell({
 
   if (cell.key.toLowerCase() === 'employees' || cell.key === 'CONTACT_INFO') {
     return (
-      <button
-        onClick={() => openEmployeePopup(value)}
-        className="text-blue-600 hover:underline text-left"
+      <CardPopover
+        trigger={
+          <span
+            className="whitespace-pre-line align-top flex-1"
+            style={{
+              WebkitLineClamp: lineCount,
+              WebkitBoxOrient: 'vertical',
+              display: '-webkit-box',
+              overflow: 'hidden',
+            }}
+          >
+            {value}
+          </span>
+        }
       >
-        {Array.isArray(value) ? `${value.length} People` : value}
-      </button>
+        {Array.isArray(value)
+          ? value.map((person: any) => (
+              <div key={person.id}>
+                <Image src={person.logo} alt={person.name} width={24} height={24} />
+                <span>{person.name}</span>
+              </div>
+            ))
+          : value}
+      </CardPopover>
     )
   }
 
@@ -136,7 +154,10 @@ export function DynamicCell({
 
     return (
       <button
-        className={cn('flex items-center gap-2 text-left hover:underline', className)}
+        className={cn(
+          'flex items-center gap-2 text-left hover:underline cursor-pointer',
+          className
+        )}
         onClick={() => {
           const entity = transformRowToEntityData(rest)
           openEntityPopup(entity)
@@ -174,9 +195,9 @@ export function DynamicCell({
   // String type with source information (typically cells with citations)
   if (cell.source && cell.source.url && cellType === 'string') {
     return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div className={cn('flex items-start gap-2 group', className)}>
+      <SourceInfoPopover
+        trigger={
+          <div className={cn('flex items-start gap-2 group h-full', className)}>
             <span
               className="whitespace-pre-line align-top flex-1"
               style={{
@@ -190,74 +211,25 @@ export function DynamicCell({
             </span>
             <Info className="size-3 shrink-0 mt-1 text-muted-foreground group-hover:text-foreground transition-colors" />
           </div>
-        </TooltipTrigger>
-        <TooltipContent side="left" className="max-w-sm">
-          <div className="space-y-2">
-            {cell.source.reasoning && (
-              <div>
-                <p className="font-semibold text-xs mb-1">Reasoning:</p>
-                <p className="text-xs">{cell.source.reasoning}</p>
-              </div>
-            )}
-            {cell.source.snippet && (
-              <div>
-                <p className="font-semibold text-xs mb-1">Source:</p>
-                <p className="text-xs">{cell.source.snippet}</p>
-              </div>
-            )}
-            {cell.source.url && (
-              <Link
-                href={ensureProtocol(cell.source.url) || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-blue-600 hover:underline flex items-center gap-1 mt-1"
-              >
-                View source <ExternalLink className="size-3" />
-              </Link>
-            )}
-          </div>
-        </TooltipContent>
-      </Tooltip>
+        }
+        source={cell.source}
+        ensureProtocol={ensureProtocol}
+      />
     )
   }
 
   if (cell.key.toLowerCase() === 'description' && typeof value === 'string') {
-    const [popoverWidth, setPopoverWidth] = React.useState(0)
-    const triggerRef = React.useRef<HTMLDivElement>(null)
-
-    const handleOpenChange = (open: boolean) => {
-      if (open && triggerRef.current) {
-        setPopoverWidth(triggerRef.current.getBoundingClientRect().width)
-      }
-    }
-
     return (
-      <Popover onOpenChange={handleOpenChange}>
-        <PopoverTrigger asChild>
-          <div
-            ref={triggerRef}
-            className={cn('whitespace-pre-line align-top block cursor-pointer', className)}
-            style={{
-              WebkitLineClamp: lineCount,
-              WebkitBoxOrient: 'vertical',
-              display: '-webkit-box',
-              overflow: 'hidden',
-            }}
-          >
-            {value}
-          </div>
-        </PopoverTrigger>
-        <PopoverContent
-          side="right"
-          align="start"
-          // sideOffset={-26}
-          // alignOffset={-16}
-          style={{ width: `${popoverWidth}px` }}
-          className="min-w-xs break-words shadow-none text-xs rounded-none p-3 whitespace-pre-wrap"
-        >
-          <p>{value}</p>
-        </PopoverContent>
-      </Popover>
+      <DescriptionPopover
+        description={value}
+        triggerClassName={cn('whitespace-pre-line align-top block', className)}
+        textStyle={{
+          WebkitLineClamp: lineCount,
+          WebkitBoxOrient: 'vertical',
+          display: '-webkit-box',
+          overflow: 'hidden',
+        }}
+      />
     )
   }
 

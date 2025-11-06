@@ -11,7 +11,6 @@ import { useChatStore } from '@/store/chatStore'
 import MatrixDataTable from './MatrixDataTable'
 import { AddColumnSheet } from './AddColumnSheet'
 import { EntityPopup } from './EntityDetails'
-import { EmployeePopover } from './EmployeePopover'
 
 export default function ListBuilder() {
   const { isCopilotOpen, setIsCopilotOpen, activeListData, activeList } = useChatStore()
@@ -59,8 +58,6 @@ export default function ListBuilder() {
       </div>
       <ListPanel listData={activeListData} title={activeList.title} type={activeList.type} />
       <AddColumnSheet />
-
-      <EmployeePopover />
     </motion.div>
   )
 }
