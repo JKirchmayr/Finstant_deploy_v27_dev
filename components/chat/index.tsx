@@ -293,52 +293,79 @@ const Chat = ({
             }
           }
 
-          if (eventType === 'list_row') {
-            const rowPayload = data || {}
+          if (
+            // eventType === 'ENTITY_PROPERTIES' ||
+            // eventType === 'ENTITY_EVALUATIONS' ||
+            // eventType === 'ENTITY_ENRICHMENTS' ||
+            eventType === 'list_row_cells' ||
+            eventType === 'list_row_evaluation'
+          ) {
+            const rowData = data || {}
 
-            console.log({ rowPayload })
+            const itemId = rowData.ITEM_ID || rowData.webset_item_id
 
-            const websetItemId = rowPayload?.webset_item_id
+            if (rowData?.WEBSET_ID && !websetId) {
+              setWebsetId(rowData?.WEBSET_ID)
+            }
 
-            if (websetItemId) {
-              const mapKey = websetItemId.toLowerCase()
+            if (itemId) {
+              const mapKey = itemId.toLowerCase()
               const currentEntity = listMap.get(mapKey) || {}
+
               listMap.set(mapKey, {
                 ...currentEntity,
-                ...rowPayload,
+                ...rowData,
               })
 
               streamListData(Array.from(listMap.values()))
             }
-            // const rowId = rowPayload?.row_id || websetItemId
-            // const rowPosition = rowPayload?.row_position
-            // const cells = rowPayload?.cells || {}
-
-            // if (!rowId || !cells) continue
-
-            // const flatRow: Record<string, any> = {
-            //   ITEM_ID: rowId,
-            //   ROW_POSITION: rowPosition,
-            //   WEBSET_ITEM_ID: websetItemId,
-            // }
-
-            // for (const cellKey of Object.keys(cells)) {
-            //   const cell = cells[cellKey]
-            //   if (!cell || typeof cell !== 'object') continue
-            //   const k = cell.key || cellKey
-            //   if (k) {
-            //     flatRow[k] = cell.value
-            //     if (k === 'NAME' && cell.logo) {
-            //       flatRow.LOGO = cell.logo
-            //     }
-            //   }
-            // }
-
-            // const mapKey = String(rowId).toLowerCase()
-            // const currentEntity = listMap.get(mapKey) || {}
-            // listMap.set(mapKey, { ...currentEntity, ...flatRow })
-            // streamListData(Array.from(listMap.values()))
           }
+          // if (eventType === 'list_row_cells' || eventType === 'list_row_evaluation') {
+          //   const rowPayload = data || {}
+
+          //   console.log({ rowPayload })
+
+          //   const websetItemId = rowPayload?.webset_item_id
+
+          //   if (websetItemId) {
+          //     const mapKey = websetItemId.toLowerCase()
+          //     const currentEntity = listMap.get(mapKey) || {}
+          //     listMap.set(mapKey, {
+          //       ...currentEntity,
+          //       ...rowPayload,
+          //     })
+
+          //     streamListData(Array.from(listMap.values()))
+          //   }
+          //   // const rowId = rowPayload?.row_id || websetItemId
+          //   // const rowPosition = rowPayload?.row_position
+          //   // const cells = rowPayload?.cells || {}
+
+          //   // if (!rowId || !cells) continue
+
+          //   // const flatRow: Record<string, any> = {
+          //   //   ITEM_ID: rowId,
+          //   //   ROW_POSITION: rowPosition,
+          //   //   WEBSET_ITEM_ID: websetItemId,
+          //   // }
+
+          //   // for (const cellKey of Object.keys(cells)) {
+          //   //   const cell = cells[cellKey]
+          //   //   if (!cell || typeof cell !== 'object') continue
+          //   //   const k = cell.key || cellKey
+          //   //   if (k) {
+          //   //     flatRow[k] = cell.value
+          //   //     if (k === 'NAME' && cell.logo) {
+          //   //       flatRow.LOGO = cell.logo
+          //   //     }
+          //   //   }
+          //   // }
+
+          //   // const mapKey = String(rowId).toLowerCase()
+          //   // const currentEntity = listMap.get(mapKey) || {}
+          //   // listMap.set(mapKey, { ...currentEntity, ...flatRow })
+          //   // streamListData(Array.from(listMap.values()))
+          // }
 
           // if (
           //   eventType === 'ENTITY_PROPERTIES' ||

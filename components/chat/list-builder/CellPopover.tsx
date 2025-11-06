@@ -168,19 +168,31 @@ interface CardPopoverProps {
 const cards = [
   {
     card_type: 'contact',
-    logo: 'www.logurl.com',
+    logo: 'https://via.placeholder.com/24',
     title: 'Max Mustermann',
     subtitle: 'Managing Partner',
     link: 'max@mustermann.com',
   },
   {
     card_type: 'contact',
-    logo: 'www.logurl.com',
-    title: 'Max Mustermann',
+    logo: 'https://via.placeholder.com/24',
+    title: 'Max Musterma',
     subtitle: 'Managing Partner',
     link: 'max@mustermann.com',
   },
 ]
+const getAvatar = (name: string) => {
+  return `https://ui-avatars.com/api/?name=${name.replace(
+    ' ',
+    '+'
+  )}&background=random&color=fff&size=64`
+}
+
+const ensureProtocol = (url?: string) => {
+  if (!url) return undefined
+  const u = url.trim()
+  return u.startsWith('http') ? u : `https://${u}`
+}
 
 export function CardPopover({
   trigger,
@@ -193,18 +205,51 @@ export function CardPopover({
     <CellPopover
       trigger={trigger}
       triggerClassName={triggerClassName}
-      contentClassName={contentClassName}
+      contentClassName={cn('max-w-xs p-1.5', contentClassName)}
     >
-      <div className="flex flex-col gap-2 p-2 bg-background">
-        {cards.map(card => (
-          <div key={card.title} className="flex flex-col gap-2 p-2 bg-background">
-            <div className="flex flex-col gap-2">
-              <Image src={card.logo || ''} alt={card.title} width={24} height={24} />
-              <h3 className="text-sm font-semibold">{card.title}</h3>
-              <p className="text-sm text-gray-500">{card.subtitle}</p>
-            </div>
-          </div>
-        ))}
+      <div className=" bg-background">
+        <h4 className="font-semibold text-xs uppercase text-muted-foreground p-2">Contacts:</h4>
+
+        <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto p-2">
+          {cards.map((card, index) => {
+            const fallbackUrl = getAvatar(card.title)
+            const linkIsEmail = card.link.includes('@')
+
+            return (
+              <div
+                key={index}
+                className="p-2 rounded-md shadow-md bg-background  flex items-center gap-2.5 transition-colors hover:bg-gray-100"
+              >
+                <Image
+                  src={card.logo || fallbackUrl}
+                  alt={card.title}
+                  width={32}
+                  height={32}
+                  className="rounded-full object-cover flex-shrink-0"
+                  unoptimized
+                  onError={e => {
+                    ;(e.currentTarget as HTMLImageElement).src = fallbackUrl
+                  }}
+                />
+
+                <div className="space-y-0 leading-tight">
+                  <p className="font-semibold text-sm">{card.title}</p>
+                  <p className="text-xs text-muted-foreground">{card.subtitle}</p>
+
+                  <a
+                    href={linkIsEmail ? `mailto:${card.link}` : ensureProtocol(card.link)}
+                    target={linkIsEmail ? undefined : '_blank'}
+                    rel={linkIsEmail ? undefined : 'noopener noreferrer'}
+                    className="text-xs text-blue-600 hover:underline break-all"
+                    onClick={e => e.stopPropagation()}
+                  >
+                    {card.link}
+                  </a>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </CellPopover>
   )

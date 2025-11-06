@@ -4,7 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { EntityData, Evaluation, Reference } from '../chat.types'
-import { CheckCircle2, Link as LinkIcon } from 'lucide-react'
+import { CheckCircle2, Link as LinkIcon, Table2Icon } from 'lucide-react'
 import Image from 'next/image'
 import { useTableMatrix } from '../TableMatrixContext'
 import { cn } from '@/lib/utils'
@@ -59,8 +59,8 @@ export const EntityPopup: React.FC<EntityPopupProps> = () => {
             className="relative bg-white w-full h-[70%] shadow-[0_-10px_10px_0px] shadow-gray-300 md:shadow-lg md:h-full flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-2.5 border-b sticky top-0 bg-white flex-shrink-0">
-              <div className="flex items-start gap-3">
+            <div className="flex items-center justify-between  sticky top-0 bg-white flex-shrink-0">
+              <p className="font-medium mb-0 pl-2 flex items-center gap-1 px-4">
                 <Image
                   src={entityData.LOGO || 'https://via.placeholder.com/32x32'}
                   alt={`${entityData.NAME || 'Company'} logo`}
@@ -72,11 +72,21 @@ export const EntityPopup: React.FC<EntityPopupProps> = () => {
                   className="rounded-sm overflow-hidden"
                   unoptimized={true}
                 />
+                <span>{entityData.NAME || 'Profile'}</span>
+              </p>
+              {/* <div className="flex items-center gap-3">
+                
 
-                <h2 className="font-semibold text-lg">{entityData.NAME || 'Profile'}</h2>
-              </div>
-              <Button size="xs" onClick={closeEntityPopup} aria-label="Close" variant="secondary">
-                <XMarkIcon className="" />
+                <h2 className="font-medium  text-sm">{entityData.NAME || 'Profile'}</h2>
+              </div> */}
+              <Button
+                size="icon"
+                onClick={closeEntityPopup}
+                aria-label="Close"
+                variant="secondary"
+                className="rounded-none flex justify-center items-center [&_svg]:mx-auto border border-border "
+              >
+                <XMarkIcon className=" " />
               </Button>
             </div>
 
@@ -110,9 +120,9 @@ export const EntityPopup: React.FC<EntityPopupProps> = () => {
                           <div className="space-y-2">
                             {evaluation.references.map((ref: any, refIndex: number) => (
                               <div key={refIndex} className="flex items-center gap-2">
-                                <LinkIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                                <LinkIcon className="h-3 w-3 text-gray-400 flex-shrink-0" />
                                 <a
-                                  href={ref.URL}
+                                  href={ref.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-sm text-blue-600 hover:underline truncate"
