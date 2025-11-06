@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import ListBuilder from './list-builder'
 import { NoList } from './list-builder/NoList'
 import { TableMatrixProvider } from './TableMatrixContext'
+import { EntityPopup } from './list-builder/EntityDetails'
 
 interface MainChatProps {
   handleSend: (e: React.FormEvent) => Promise<void>
@@ -36,6 +37,7 @@ export default function MainChat({
         <AnimatePresence initial={false}>
           {isCopilotOpen && (
             <motion.div
+              key="copilot-panel"
               className="flex flex-col h-full min-h-0 "
               style={{ width: isCopilotOpen ? '30%' : '0%' }}
               initial={{ opacity: 0, width: 0 }}
@@ -73,6 +75,7 @@ export default function MainChat({
             {!activeList.title ? <NoList /> : <ListBuilder />}
           </div>
         </AnimatePresence>
+        <EntityPopup />
       </div>
     </TableMatrixProvider>
   )

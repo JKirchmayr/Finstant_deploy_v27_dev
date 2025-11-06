@@ -71,8 +71,8 @@ export function DynamicHeader<TData, TValue>({
     <div className={cn('flex flex-col gap-1 relative', className)}>
       <div className="flex items-center gap-2">
         <div
-          className="flex items-center gap-1 data-[state=open]:bg-accent h-8"
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="flex items-center gap-1 data-[state=open]:bg-accent h-8 cursor-pointer"
+          onClick={() => column.toggleSorting()}
         >
           {iconFor(iconKey)}
           <span className="ml-1">{label}</span>

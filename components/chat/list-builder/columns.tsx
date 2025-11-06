@@ -101,7 +101,10 @@ export const generateColumns = (
 
     return {
       id: columnId,
-      accessorKey: key,
+      accessorFn: originalRow => {
+        const cellData = originalRow?.cells?.[columnId]
+        return cellData?.value
+      },
       header: ({ column }) => (
         <DynamicHeader
           label={label}
@@ -113,7 +116,14 @@ export const generateColumns = (
       ),
       cell: ({ row }) => {
         const cellData = row?.original?.cells?.[columnId] || null
-        return <DynamicCell cell={cellData} rowHeight={rowHeight} {...row.original} />
+        return (
+          <DynamicCell
+            cell={cellData}
+            rowHeight={rowHeight}
+            isStreaming={isStreaming}
+            {...row.original}
+          />
+        )
       },
       size: key === 'DESCRIPTION' ? 300 : undefined,
       // maxSize: key ==='DESCRIPTION' ? 140 : undefined,

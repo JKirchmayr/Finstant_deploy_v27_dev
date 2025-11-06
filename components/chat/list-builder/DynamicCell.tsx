@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -9,6 +9,25 @@ import { getLineCount } from '@/utils/table'
 import { RowHeightValue } from '@/types/data-grid'
 import { ExternalLink, Info } from 'lucide-react'
 import { format } from 'date-fns'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { EntityData } from '../chat.types'
+import { useTableMatrix } from '../TableMatrixContext'
+
+function transformRowToEntityData(row: any): EntityData {
+  const cells = row?.cells || {}
+  const evaluation_data = row?.evaluation_data || {}
+
+  // Find the cell IDs by their KEY.
+  const nameCell = Object.values(cells).find((c: any) => c.key === 'NAME') as any
+  const descCell = Object.values(cells).find((c: any) => c.key === 'DESCRIPTION') as any
+
+  return {
+    NAME: nameCell?.value || 'N/A',
+    LOGO: nameCell?.logo || '',
+    DESCRIPTION: descCell?.value || '',
+    EVALUATIONS: evaluation_data?.evaluations || [],
+  }
+}
 
 interface CellData {
   key: string
@@ -26,6 +45,8 @@ interface DynamicCellProps {
   cell: CellData | null | undefined
   rowHeight: RowHeightValue
   className?: string
+  isStreaming: boolean
+  [key: string]: any
 }
 
 const ensureProtocol = (url?: string) => {
@@ -34,11 +55,21 @@ const ensureProtocol = (url?: string) => {
   return u.startsWith('http') ? u : `https://${u}`
 }
 
-export function DynamicCell({ cell, rowHeight, className, ...rest }: DynamicCellProps) {
+export function DynamicCell({
+  cell,
+  rowHeight,
+  className,
+  isStreaming,
+  ...rest
+}: DynamicCellProps) {
+  const { openEntityPopup, openEmployeePopup } = useTableMatrix()
+  const [imgError, setImgError] = useState(false)
+  const lineCount = getLineCount(rowHeight)
+
   if (!cell || cell.value === null || cell.value === undefined || cell.value === '') {
     return <span className={cn('text-muted-foreground', className)}>-</span>
   }
-  console.log({ rest })
+  console.log('rest', { rest })
 
   const cellType = (cell.type || '').toLowerCase()
   const value = cell.value
@@ -56,6 +87,17 @@ export function DynamicCell({ cell, rowHeight, className, ...rest }: DynamicCell
         {value}
         <ExternalLink className="size-3 shrink-0" />
       </Link>
+    )
+  }
+
+  if (cell.key.toLowerCase() === 'employees' || cell.key === 'CONTACT_INFO') {
+    return (
+      <button
+        onClick={() => openEmployeePopup(value)}
+        className="text-blue-600 hover:underline text-left"
+      >
+        {Array.isArray(value) ? `${value.length} People` : value}
+      </button>
     )
   }
 
@@ -89,27 +131,31 @@ export function DynamicCell({ cell, rowHeight, className, ...rest }: DynamicCell
   }
 
   // String type with logo (typically NAME column)
-  if (cell.logo && cellType === 'string') {
-    const lineCount = getLineCount(rowHeight)
+  if ((cell.logo && cellType === 'string') || cell.key.toLowerCase() === 'name') {
+    const fallbackUrl = `https://ui-avatars.com/api/?name=${value}&background=random`
 
     return (
-      <div className={cn('flex items-center gap-2', className)}>
-        {cell.logo && (
-          <div className="relative shrink-0">
-            <Image
-              src={cell.logo}
-              alt={value || ''}
-              width={24}
-              height={24}
-              className="rounded object-cover"
-              onError={e => {
-                // Hide image on error
-                e.currentTarget.style.display = 'none'
-              }}
-              unoptimized
-            />
-          </div>
-        )}
+      <button
+        className={cn('flex items-center gap-2 text-left hover:underline', className)}
+        onClick={() => {
+          const entity = transformRowToEntityData(rest)
+          openEntityPopup(entity)
+        }}
+      >
+        <div className="relative shrink-0">
+          <Image
+            src={cell?.logo || `https://ui-avatars.com/api/?name=${value}&background=random`}
+            alt={value || ''}
+            width={24}
+            height={24}
+            className="rounded object-cover overflow-hidden"
+            onError={e => {
+              ;(e.currentTarget as HTMLImageElement).src = fallbackUrl
+            }}
+            unoptimized
+          />
+        </div>
+
         <span
           className="whitespace-pre-line align-top flex-1"
           style={{
@@ -121,13 +167,12 @@ export function DynamicCell({ cell, rowHeight, className, ...rest }: DynamicCell
         >
           {value}
         </span>
-      </div>
+      </button>
     )
   }
 
   // String type with source information (typically cells with citations)
   if (cell.source && cell.source.url && cellType === 'string') {
-    const lineCount = getLineCount(rowHeight)
     return (
       <Tooltip>
         <TooltipTrigger asChild>
@@ -176,8 +221,48 @@ export function DynamicCell({ cell, rowHeight, className, ...rest }: DynamicCell
     )
   }
 
+  if (cell.key.toLowerCase() === 'description' && typeof value === 'string') {
+    const [popoverWidth, setPopoverWidth] = React.useState(0)
+    const triggerRef = React.useRef<HTMLDivElement>(null)
+
+    const handleOpenChange = (open: boolean) => {
+      if (open && triggerRef.current) {
+        setPopoverWidth(triggerRef.current.getBoundingClientRect().width)
+      }
+    }
+
+    return (
+      <Popover onOpenChange={handleOpenChange}>
+        <PopoverTrigger asChild>
+          <div
+            ref={triggerRef}
+            className={cn('whitespace-pre-line align-top block cursor-pointer', className)}
+            style={{
+              WebkitLineClamp: lineCount,
+              WebkitBoxOrient: 'vertical',
+              display: '-webkit-box',
+              overflow: 'hidden',
+            }}
+          >
+            {value}
+          </div>
+        </PopoverTrigger>
+        <PopoverContent
+          side="right"
+          align="start"
+          // sideOffset={-26}
+          // alignOffset={-16}
+          style={{ width: `${popoverWidth}px` }}
+          className="min-w-xs break-words shadow-none text-xs rounded-none p-3 whitespace-pre-wrap"
+        >
+          <p>{value}</p>
+        </PopoverContent>
+      </Popover>
+    )
+  }
+
   // Default string type
-  const lineCount = getLineCount(rowHeight)
+
   return (
     <span
       className={cn('whitespace-pre-line align-top block', className)}

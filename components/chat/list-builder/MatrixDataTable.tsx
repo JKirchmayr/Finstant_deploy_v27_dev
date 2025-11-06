@@ -150,11 +150,11 @@ const MatrixDataTable = <T extends any>({
     }
   }, [initialColumnVisibility])
 
-  useEffect(() => {
-    if (data.length > 0) {
-      setSorting([])
-    }
-  }, [data])
+  // useEffect(() => {
+  //   if (data.length > 0) {
+  //     setSorting([])
+  //   }
+  // }, [data])
 
   useEffect(() => {
     const checkScroll = () => {

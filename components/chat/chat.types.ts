@@ -62,6 +62,7 @@ export interface Reference {
 }
 
 export interface Evaluation {
+  references: any
   CRITERION: string
   REASONING: string
   SATISFIED: 'yes' | 'no'
