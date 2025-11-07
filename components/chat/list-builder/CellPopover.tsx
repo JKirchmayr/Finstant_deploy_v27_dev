@@ -49,7 +49,7 @@ export function CellPopover({
         align={align}
         style={matchWidth && popoverWidth > 0 ? { width: `${popoverWidth}px` } : undefined}
         className={cn(
-          'min-w-xs break-words border border-border shadow-[0_10px_30px_-5px_rgba(0,0,0,0.11)] text-xs rounded-sm bg-accent p-1 whitespace-pre-wrap',
+          'min-w-sm break-words max-h-48 overflow-y-auto thin-scrollbar border border-border shadow-[0_10px_30px_-5px_rgba(0,0,0,0.11)] text-xs rounded-sm bg-accent p-1 whitespace-pre-wrap',
           contentClassName
         )}
         {...contentProps}
@@ -62,18 +62,18 @@ export function CellPopover({
 
 interface SourceInfoPopoverProps {
   trigger: React.ReactNode
-  source: {
+  sources: Array<{
     reasoning?: string
     snippet?: string
     url?: string
-  }
+  }>
   triggerClassName?: string
   ensureProtocol?: (url?: string) => string | undefined
 }
 
 export function SourceInfoPopover({
   trigger,
-  source,
+  sources,
   triggerClassName,
   ensureProtocol,
 }: SourceInfoPopoverProps) {
@@ -97,26 +97,28 @@ export function SourceInfoPopover({
 
   return (
     <CellPopover trigger={trigger} triggerClassName={triggerClassName} contentClassName="max-w-sm">
-      <div className="space-y-1 ">
-        {source.url && (
-          <p className="p-1.5 rounded-sm bg-background">
-            <Link
-              href={ensureProtocolFn(source.url) || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-blue-600 hover:underline flex items-center gap-1 break-all "
-            >
-              <Globe className="size-3 mt-0.5" /> {source.url}
-            </Link>
-          </p>
-        )}
-        {source.reasoning && (
-          <div className="p-2 rounded-sm bg-background">
-            <p className="font-semibold text-xs mb-1">Reasoning:</p>
-            <p className="text-xs">{source.reasoning}</p>
-          </div>
-        )}
-      </div>
+      {sources.map((source, index: number) => (
+        <div className="space-y-2 p-2 rounded-sm bg-background" key={index}>
+          {source.url && (
+            <p className="p-1.5 rounded-sm bg-accent">
+              <Link
+                href={ensureProtocolFn(source.url) || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-blue-600 hover:underline flex items-center gap-1 break-all "
+              >
+                <Globe className="size-3 mt-0.5" /> {source.url}
+              </Link>
+            </p>
+          )}
+          {source.reasoning && (
+            <div className="">
+              <p className="font-semibold text-xs mb-1">Reasoning:</p>
+              <p className="text-xs">{source.reasoning}</p>
+            </div>
+          )}
+        </div>
+      ))}
     </CellPopover>
   )
 }

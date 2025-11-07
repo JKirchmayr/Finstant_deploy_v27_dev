@@ -34,11 +34,11 @@ interface CellData {
   value: any
   type: string
   logo?: string
-  source?: {
+  sources?: Array<{
     snippet?: string
     url?: string
     reasoning?: string
-  }
+  }>
 }
 
 interface DynamicCellProps {
@@ -72,7 +72,7 @@ export function DynamicCell({
   const cellType = (cell.type || '').toLowerCase()
   const value = cell.value
 
-  console.log({ rest })
+  // console.log({ rest })
 
   // URL type cell
   if (cellType === 'url') {
@@ -193,7 +193,7 @@ export function DynamicCell({
   }
 
   // String type with source information (typically cells with citations)
-  if (cell.source && cell.source.url && cellType === 'string') {
+  if (cell.sources && cell.sources.length > 0 && cellType === 'string') {
     return (
       <SourceInfoPopover
         trigger={
@@ -212,7 +212,7 @@ export function DynamicCell({
             <Info className="size-3 shrink-0 mt-1 text-muted-foreground group-hover:text-foreground transition-colors" />
           </div>
         }
-        source={cell.source}
+        sources={cell.sources}
         ensureProtocol={ensureProtocol}
       />
     )

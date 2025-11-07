@@ -59,13 +59,13 @@ export const EntityPopup: React.FC<EntityPopupProps> = () => {
             className="relative bg-white w-full h-[70%] shadow-[0_-10px_10px_0px] shadow-gray-300 md:shadow-lg md:h-full flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between  sticky top-0 bg-white flex-shrink-0">
+            <div className="flex items-center justify-between sticky top-0 bg-background border-b border-border flex-shrink-0">
               <p className="font-medium mb-0 pl-2 flex items-center gap-1 px-4">
                 <Image
                   src={entityData.LOGO || 'https://via.placeholder.com/32x32'}
                   alt={`${entityData.NAME || 'Company'} logo`}
-                  width={32}
-                  height={32}
+                  width={25}
+                  height={25}
                   onError={e => {
                     ;(e.currentTarget as HTMLImageElement).src = fallbackUrl
                   }}
@@ -84,7 +84,7 @@ export const EntityPopup: React.FC<EntityPopupProps> = () => {
                 onClick={closeEntityPopup}
                 aria-label="Close"
                 variant="secondary"
-                className="rounded-none flex justify-center items-center [&_svg]:mx-auto border border-border "
+                className="rounded-none bg-accent flex justify-center items-center [&_svg]:mx-auto border border-border "
               >
                 <XMarkIcon className=" " />
               </Button>

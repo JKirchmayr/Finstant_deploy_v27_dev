@@ -30,10 +30,7 @@ const FilesDropdown = () => {
     messages,
     isStreaming,
     openListPanel,
-    setIsCanvasOpen,
     closeListPanel,
-    setMarkdownSources,
-    setSourcesOpen,
     closeCompanyPopup,
     setIsCopilotOpen,
   } = useChatStore()
@@ -42,7 +39,7 @@ const FilesDropdown = () => {
   const sessionIdFromUrl = params.id?.toString() ?? ''
   const { user } = useAuth()
 
-  const { handleListCardClick, handleProfileClick, loadingMessageId } = useMessageInteractions({
+  const { handleListCardClick, loadingMessageId } = useMessageInteractions({
     messages,
     sessionId: sessionIdFromUrl,
     userId: user?.user_id ?? '',
@@ -110,7 +107,6 @@ const FilesDropdown = () => {
                         (m as any).list_id ?? '',
                         (m as any)?.message_id || ''
                       )
-                      setSourcesOpen(false)
                     }}
                     isStreaming={isStreaming}
                   />

@@ -47,9 +47,9 @@ export default function ListBuilder() {
               )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="left" align="center">
+          {/* <TooltipContent side="left" align="center">
             <p>{!isCopilotOpen ? 'Open Chat Panel' : 'Expand List Panel'}</p>
-          </TooltipContent>
+          </TooltipContent> */}
         </Tooltip>
         <p className="font-medium mb-0 pl-2 flex items-center gap-1 px-4">
           <Table2Icon className="size-4 stroke-[1.8px]" />

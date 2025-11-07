@@ -22,7 +22,8 @@ import { useTableMatrix } from '../TableMatrixContext'
 const dataTypes = ['text', 'number', 'date', 'link']
 
 export function AddColumnSheet() {
-  const { activeList, setActiveList, activeListMessageId, messages, setMessages } = useChatStore()
+  const { activeList, setActiveList, activeListMessageId, messages, setMessages, activeListData } =
+    useChatStore()
   const { setIsAddColumnSheetOpen, isAddColumnSheetOpen } = useTableMatrix()
   const [selectedTab, setSelectedTab] = useState<'available-fields' | 'data-discovery'>(
     'available-fields'
@@ -30,7 +31,7 @@ export function AddColumnSheet() {
   const [columns, setColumns] = useState<SchemaColumnType[]>([])
   const [outputDataType, setOutputDataType] = useState<string>('text')
   const [prompt, setPrompt] = useState<string>('')
-
+  console.log({ activeListData })
   const availableColumns =
     activeList?.columns?.filter((column: SchemaColumnType) => column.default_visible === false) ||
     []
@@ -162,7 +163,7 @@ export function AddColumnSheet() {
                   </ToggleGroupItem>
                 ))}
                 {availableColumns.length === 0 && (
-                  <div className="p-2 border bg-muted-foreground/20 rounded-md">
+                  <div className="p-2 border bg-muted-foreground/20 rounded-md col-span-2">
                     <p className="font-medium">All columns are visible</p>
                     <p className="text-xs text-muted-foreground">No new columns available to add</p>
                   </div>
