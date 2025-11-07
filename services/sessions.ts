@@ -15,18 +15,24 @@ export const getUserSessions = async () => {
 
 // --- 1. Get Session Messages ---
 export const getSessionMessages = async (sessionId: string, userId: string) => {
-  const res = await api.get(`/session/${sessionId}`, {
-    headers: { 'user-id': userId },
-  })
-  return res.data
+  try {
+    const res = await api.get(`/session/${sessionId}`, {
+      headers: { 'user-id': userId },
+    })
+    return res.data
+  } catch (error) {
+    console.error('Error fetching session messages:', error)
+    throw new Error('Failed to fetch session messages')
+  }
 }
 
 // --- 2. Get Session List Details ---
 export const getSessionListDetails = async (listId: string, sessionId: string, userId: string) => {
   try {
-    const res = await api.get(`/lists/${listId}/items`, {
+    const res = await api.get(`/session-lists/${listId}/events`, {
       headers: { 'session-id': sessionId, 'user-id': userId },
     })
+    // console.log({ res })
     return res.data
   } catch (error) {
     console.error('Error fetching session list details:', error)

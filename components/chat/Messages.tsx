@@ -35,7 +35,7 @@ export const Messages = ({
     userId,
   })
 
-  // console.log({ messages })
+  console.log({ messages })
 
   return (
     <div className={cn('overflow-y-auto px-2 pt-4 space-y-2 relative noscroll flex-1 min-h-0')}>
@@ -69,16 +69,15 @@ export const Messages = ({
                     m.data?.profile?.estimated_list_item_count || m?.data?.estimated_list_count
                   }
                   isLoading={m.loading || (m as any).message_id === loadingMessageId}
-                  onClick={() =>
+                  onClick={() => {
                     handleListCardClick(
                       m.id || '',
                       m.data,
                       m.data?.profile?.type || m?.data?.type,
                       (m as any).list_id ?? '',
-                      (m as any)?.message_id || '',
-                      m.data?.columns || []
+                      (m as any)?.message_id || ''
                     )
-                  }
+                  }}
                   isStreaming={isStreaming}
                 />
               )}

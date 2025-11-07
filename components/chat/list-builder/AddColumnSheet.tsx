@@ -163,10 +163,9 @@ export function AddColumnSheet() {
                   </ToggleGroupItem>
                 ))}
                 {availableColumns.length === 0 && (
-                  <div className="p-2 border bg-muted-foreground/20 rounded-md col-span-2">
-                    <p className="font-medium">All columns are visible</p>
-                    <p className="text-xs text-muted-foreground">No new columns available to add</p>
-                  </div>
+                  <p className="font-medium col-span-2 text-muted-foreground italic text-[13px]">
+                    No new columns available to add
+                  </p>
                 )}
               </ToggleGroup>
             </>

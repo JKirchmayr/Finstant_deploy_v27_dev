@@ -49,7 +49,7 @@ export function CellPopover({
         align={align}
         style={matchWidth && popoverWidth > 0 ? { width: `${popoverWidth}px` } : undefined}
         className={cn(
-          'min-w-sm break-words max-h-48 overflow-y-auto thin-scrollbar border border-border shadow-[0_10px_30px_-5px_rgba(0,0,0,0.11)] text-xs rounded-sm bg-accent p-1 whitespace-pre-wrap',
+          'min-w-sm break-words max-h-56 overflow-y-auto thin-scrollbar border border-border shadow-[0_10px_30px_-5px_rgba(0,0,0,0.11)] text-xs rounded-sm bg-accent p-1 whitespace-pre-wrap',
           contentClassName
         )}
         {...contentProps}
@@ -209,10 +209,9 @@ export function CardPopover({
       triggerClassName={triggerClassName}
       contentClassName={cn('max-w-xs p-1.5', contentClassName)}
     >
-      <div className=" bg-background">
-        <h4 className="font-semibold text-xs uppercase text-muted-foreground p-2">Contacts:</h4>
-
-        <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto p-2">
+      <div className="p-2 bg-background rounded-sm">
+        <h4 className="font-semibold text-xs text-muted-foreground pb-2">Contacts:</h4>
+        <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto">
           {cards.map((card, index) => {
             const fallbackUrl = getAvatar(card.title)
             const linkIsEmail = card.link.includes('@')
@@ -220,7 +219,7 @@ export function CardPopover({
             return (
               <div
                 key={index}
-                className="p-2 rounded-md shadow-md bg-background  flex items-center gap-2.5 transition-colors hover:bg-gray-100"
+                className="p-2 rounded-md flex items-center gap-2.5 border border-border transition-colors hover:bg-accent"
               >
                 <Image
                   src={card.logo || fallbackUrl}

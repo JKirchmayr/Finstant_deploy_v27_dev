@@ -35,36 +35,42 @@ export const useMessageInteractions = ({
     }
 
     if (isListFetched && listDetails && selectedListId) {
-      const rawData = listDetails?.items || []
-      const profile = listDetails?.list_details
-      const formatted = normalizeListData(rawData, normalizeListType(type))
+      const events = listDetails?.events || []
+      const schemaColumns =
+        events.find((event: any) => event.event === 'list_schema')?.data?.columns || []
+
+      console.log({ schemaColumns })
+      // const rawData = listDetails?.items || []
+      // const profile = listDetails?.list_details
+      // const formatted = normalizeListData(rawData, normalizeListType(type))
 
       const msg = messages.find(m => (m as any).message_id === loadingMessageId)
-      if (msg && msg.data) {
-        msg.data.profile = {
-          title: profile?.list_title || 'List',
-          estimated_list_item_count: formatted?.length || 3,
-          type: normalizeListType(profile?.list_type),
-        }
-        // console.log({ type }, { formatted })
+      // if (msg && msg.data) {
+      //   msg.data.profile = {
+      //     title: profile?.list_title || 'List',
+      //     estimated_list_item_count: formatted?.length || 3,
+      //     type: normalizeListType(profile?.list_type),
+      //   }
+      //   // console.log({ type }, { formatted })
 
-        msg.data.list = formatted
-        msg.id = loadingMessageId
-        msg.loading = false
-        // setMessages([...messages])
-      }
-      if (msg) msg.loading = false
-      openListPanel(
-        listCardId,
-        profile?.list_title || title,
-        formatted,
-        formatted.length,
-        normalizeListType(type),
-        profile?.columns || []
-      )
+      //   msg.data.list = formatted
 
-      setSelectedListId('')
-      setLoadingMessageId('')
+      //   msg.id = loadingMessageId
+      //   msg.loading = false
+      //   // setMessages([...messages])
+      // }
+      // if (msg) msg.loading = false
+      // openListPanel(
+      //   listCardId,
+      //   profile?.list_title || title,
+      //   formatted,
+      //   formatted.length,
+      //   normalizeListType(type),
+      //   profile?.columns || []
+      // )
+
+      // setSelectedListId('')
+      // setLoadingMessageId('')
     }
   }, [isListLoading, isListFetched, listDetails, selectedListId])
 
@@ -74,15 +80,14 @@ export const useMessageInteractions = ({
     cardData: any,
     type: 'company' | 'investor' | 'transaction' | 'people',
     list_id?: string,
-    message_id?: string,
-    columns?: any[]
+    message_id?: string
   ) => {
     const title = cardData?.profile?.title || cardData?.title || 'List'
     const list = cardData?.list || []
     const itemCount =
       cardData?.profile?.estimated_list_item_count || cardData?.estimated_list_count || list.length
 
-    console.log({ itemCount, columns, id, list_id, message_id })
+    console.log({ itemCount, id, list_id, message_id, cardData })
 
     setType(normalizeListType(type))
     setTitle(title)
@@ -91,11 +96,11 @@ export const useMessageInteractions = ({
     if (!id && list_id) {
       setSelectedListId(list_id)
       setLoadingMessageId(message_id || '')
-      openListPanel(id, title, [], itemCount, normalizeListType(type), [], true)
+      // openListPanel(id, title, [], itemCount, normalizeListType(type), [], true)
       return
     }
 
-    openListPanel(id, title, list, itemCount, normalizeListType(type), columns || [], false)
+    openListPanel(id, title, list, itemCount, normalizeListType(type), [], false)
   }
 
   //  PROFILE FETCHING
