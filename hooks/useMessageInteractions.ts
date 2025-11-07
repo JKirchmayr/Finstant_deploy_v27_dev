@@ -39,44 +39,75 @@ export const useMessageInteractions = ({
       const schemaColumns =
         events.find((event: any) => event.event === 'list_schema')?.data?.columns || []
 
+      console.log(listDetails)
       console.log({ schemaColumns })
-      // const rawData = listDetails?.items || []
-      // const profile = listDetails?.list_details
-      // const formatted = normalizeListData(rawData, normalizeListType(type))
+
+      const profile = listDetails?.list_details
+
+      const schemaEvent = events.find((event: { event: string }) => event.event === 'list_schema')
+      const entityType = schemaEvent?.data?.entity_type || type
+
+      const cellEvents = events.filter((e: { event: string }) => e.event === 'list_row_cells')
+
+      const formattedList = cellEvents.map((cellEvent: { data: { row_id: any } }) => {
+        const evalEvent = events.find(
+          (e: { event: string; data: { row_id: any } }) =>
+            e.event === 'list_row_evaluation' && e.data.row_id === cellEvent.data.row_id
+        )
+        const evaluation_data = evalEvent ? evalEvent.data.evaluation_data : {}
+
+        return {
+          ...cellEvent.data,
+          evaluation_data: evaluation_data,
+        }
+      })
 
       const msg = messages.find(m => (m as any).message_id === loadingMessageId)
-      // if (msg && msg.data) {
-      //   msg.data.profile = {
-      //     title: profile?.list_title || 'List',
-      //     estimated_list_item_count: formatted?.length || 3,
-      //     type: normalizeListType(profile?.list_type),
-      //   }
-      //   // console.log({ type }, { formatted })
+      if (msg && msg.data) {
+        msg.data.profile = {
+          title: profile?.list_title || msg.data.profile?.title || msg.data?.title || 'List',
+          estimated_list_item_count: formattedList.length || 3,
+          type: normalizeListType(entityType),
+          columns: schemaColumns,
+        }
+        console.log({ type: entityType }, { formatted: formattedList })
 
-      //   msg.data.list = formatted
+        msg.data.list = formattedList
 
-      //   msg.id = loadingMessageId
-      //   msg.loading = false
-      //   // setMessages([...messages])
-      // }
-      // if (msg) msg.loading = false
-      // openListPanel(
-      //   listCardId,
-      //   profile?.list_title || title,
-      //   formatted,
-      //   formatted.length,
-      //   normalizeListType(type),
-      //   profile?.columns || []
-      // )
+        msg.id = loadingMessageId
+        msg.loading = false
+        setMessages([...messages])
+      }
+      if (msg) msg.loading = false
+      openListPanel(
+        listCardId,
+        profile?.list_title || msg?.data?.profile?.title || title,
+        formattedList,
+        formattedList.length,
+        normalizeListType(entityType),
+        schemaColumns
+      )
 
-      // setSelectedListId('')
-      // setLoadingMessageId('')
+      setSelectedListId('')
+      setLoadingMessageId('')
     }
-  }, [isListLoading, isListFetched, listDetails, selectedListId])
+  }, [
+    isListLoading,
+    isListFetched,
+    listDetails,
+    selectedListId,
 
-  // LIST CARD CLICK
+    messages,
+    setMessages,
+    loadingMessageId,
+    listCardId,
+    openListPanel,
+    title,
+    type,
+  ])
+
   const handleListCardClick = (
-    id: string, // message id
+    id: string,
     cardData: any,
     type: 'company' | 'investor' | 'transaction' | 'people',
     list_id?: string,
@@ -87,20 +118,27 @@ export const useMessageInteractions = ({
     const itemCount =
       cardData?.profile?.estimated_list_item_count || cardData?.estimated_list_count || list.length
 
-    console.log({ itemCount, id, list_id, message_id, cardData })
+    console.log({ itemCount, id, list_id, message_id, cardData, listLength: list.length })
 
     setType(normalizeListType(type))
     setTitle(title)
     setListCardId(id)
 
-    if (!id && list_id) {
+    if (list.length === 0 && list_id) {
       setSelectedListId(list_id)
-      setLoadingMessageId(message_id || '')
-      // openListPanel(id, title, [], itemCount, normalizeListType(type), [], true)
+      setLoadingMessageId(message_id || id)
       return
     }
 
-    openListPanel(id, title, list, itemCount, normalizeListType(type), [], false)
+    openListPanel(
+      id,
+      title,
+      list,
+      itemCount,
+      normalizeListType(type),
+      cardData?.profile?.columns || [],
+      false
+    )
   }
 
   //  PROFILE FETCHING
